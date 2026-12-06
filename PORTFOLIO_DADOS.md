@@ -1,0 +1,258 @@
+# Dados para o Portfolio — Guilherme Paiva Alves
+
+> Fontes: GitHub (perfil, README e repositórios) + currículos "Backend Java" e "Dados/BI".
+> Itens marcados com **[PREENCHER]** ainda dependem de você.
+
+---
+
+## 1. Identidade
+
+| Campo | Valor |
+|---|---|
+| Nome | Guilherme Paiva Alves |
+| Título principal | Desenvolvedor Backend Java |
+| Título secundário | Análise de Dados & BI |
+| Tagline | Java • Spring Boot • REST APIs • PostgreSQL |
+| Localização | Osasco, SP — Brasil |
+| E-mail | guipaiva.alves14@gmail.com |
+| Telefone / WhatsApp | (11) 91273-1727 |
+| LinkedIn | https://www.linkedin.com/in/guilherme-paiva-alves/ |
+| GitHub | https://github.com/Guui360gpa |
+| Status | Em busca da primeira oportunidade (estágio / júnior) |
+| Currículos (download) | `Curriculo_Guilherme Paiva Alves_BackendJava.pdf` · `Curriculo_Guilherme Paiva Alves_Dados.pdf` |
+
+### Frase de impacto (hero)
+> Construo APIs REST robustas com Java e Spring Boot — e transformo dados em decisões.
+
+---
+
+## 2. Sobre mim
+
+Sou estudante de **Desenvolvimento de Software Multiplataforma na FATEC Osasco**, com foco em desenvolvimento back-end usando Java, Spring Boot, APIs REST e bancos de dados relacionais.
+
+Tenho experiência prática em projetos acadêmicos e pessoais: APIs RESTful, autenticação e autorização com Spring Security e JWT, persistência com Spring Data JPA/Hibernate, consumo de APIs externas, conteinerização com Docker e boas práticas como POO, SOLID e Design Patterns.
+
+Também tenho base em **dados e BI** — SQL avançado, Python, Excel e Power BI — para extrair, tratar e visualizar informações que apoiem a tomada de decisão.
+
+Uso ferramentas de **IA** (Claude Code, Codex, Gemini) no meu fluxo de desenvolvimento, aplicando Prompt e Context Engineering.
+
+Busco minha primeira oportunidade profissional em tecnologia, com interesse em back-end Java e dados.
+
+**Foco atual:** Spring Boot, arquitetura de software e testes automatizados (JUnit e Mockito).
+
+---
+
+## 3. Áreas de atuação (sugestão: duas abas/cards no site)
+
+| Backend Java | Dados & BI |
+|---|---|
+| APIs REST com Spring Boot | Modelagem e consultas SQL avançadas |
+| Segurança com Spring Security + JWT | Python para automação e tratamento de dados |
+| Persistência com JPA/Hibernate | Excel e Power BI para indicadores e dashboards |
+| Docker, Swagger, testes | SQL Server / T-SQL (procedures, triggers, views) |
+
+---
+
+## 4. Competências
+
+### Linguagens
+- Java (principal)
+- SQL / T-SQL
+- Python
+- HTML, CSS, JavaScript · TypeScript (projetos front-end)
+
+### Back-end
+- Spring Boot · Spring Data JPA · Hibernate · Lombok
+- API REST · JSON · HTTP
+- Maven
+
+### Segurança e validação
+- Spring Security · JWT (+ refresh token) · Bean Validation
+
+### Bancos de dados
+- PostgreSQL · SQL Server · MySQL
+- Modelagem relacional, JOINs, Views, CTEs, Stored Procedures, Functions, Triggers, transações, tratamento de erros, índices e otimização
+
+### Dados & BI
+- Power BI · Excel · Python (automação) · SSMS
+
+### Desenvolvimento
+- POO · SOLID · Design Patterns · Clean Code
+- Arquitetura em camadas (Controller → Service → Repository)
+- GitFlow · UML · Estruturas de Dados · Algoritmos (LeetCode)
+
+### Ferramentas e DevOps
+- Git · GitHub · Docker / Docker Compose · Postman · Swagger/OpenAPI · IntelliJ IDEA
+
+### Testes
+- JUnit 5 · Mockito
+
+### Inteligência Artificial
+- Claude Code · Codex · ChatGPT · Google Gemini · Prompt Engineering · Context Engineering
+
+### Soft skills
+- Resolução de problemas
+- Organização
+- Comunicação efetiva
+- Proatividade
+- Vontade de aprender
+- Trabalho em equipe
+
+### Idiomas
+- Português — nativo/fluente
+- Inglês — básico/intermediário
+
+---
+
+## 5. Formação acadêmica
+
+| Curso | Instituição | Período | Status |
+|---|---|---|---|
+| Superior Técnico (Tecnólogo) em Desenvolvimento de Software Multiplataforma | FATEC Osasco | 2026 – previsão final de 2028 | Cursando o 2º semestre |
+| Ensino Médio | Colégio Nossa Senhora da Misericórdia | Concluído em 2025 | Concluído |
+
+Disciplinas vistas no GitHub: Estrutura de Dados (Java e Python), Banco de Dados, Teoria dos Conjuntos e Programação Java.
+
+---
+
+## 6. Experiência
+
+### ASA — Projeto empreendedor de consultoria
+**Sócio e Desenvolvedor** · 2026
+- Sócio em um projeto em fase inicial, responsável pela parte técnica e de dados.
+- Extraí uma base de leads para planilhas do Excel e organizei as informações para contato.
+- Desenvolvi uma automação em Python para enviar e-mails personalizados a cada lead.
+- Conduzi uma pesquisa de campo sobre a satisfação de empresas com serviços de consultoria, para validar a proposta do projeto.
+
+**Tecnologias:** Python, Excel
+
+---
+
+## 7. Cursos e certificações
+
+| Curso | Instituição | Status |
+|---|---|---|
+| Carreira Backend Java | Alura | Em andamento |
+| Java: Persistência de dados e consultas com Spring Data JPA | Alura | Concluído |
+| SOLID com Java | Alura | Concluído |
+| Git e GitHub | Alura | Concluído |
+| PostgreSQL / SQL e Banco de Dados | Alura | Concluído |
+| Formação Avançando em Java | Alura | Concluído |
+| Java Foundations | Oracle | Concluído |
+| Lógica de Programação e Python | SENAC | Concluído |
+| Excel e Power BI | Bradesco (Fundação Bradesco) | Concluído |
+| Python | Curso em Vídeo | Concluído |
+| HTML5 e CSS3 | Curso em Vídeo | Concluído |
+
+[PREENCHER — links das credenciais, se quiser botões "Ver certificado"]
+
+---
+
+## 8. Projetos
+
+### ⭐ Destaques — Backend
+
+#### 🎓 Sistema de Gestão Acadêmica API
+API back-end para gerenciar alunos, professores, cursos, turmas e matrículas de uma instituição de ensino.
+- Regras de negócio: impede matrícula duplicada na mesma turma e exclusão de registros com vínculos ativos.
+- Cancelamento por mudança de status (ATIVA/CANCELADA), preservando o histórico do aluno.
+- **v3.0:** autenticação com Spring Security + JWT, controle de acesso por papéis (ADMIN/USUARIO) e front-end em HTML, CSS e JavaScript puro consumindo a API.
+- PostgreSQL e orquestração com Docker Compose.
+- **Tecnologias:** Java, Spring Boot, Spring Security, JWT, Spring Data JPA, PostgreSQL, Docker, HTML/CSS/JS
+- **Repositório:** https://github.com/Guui360gpa/sistema-gestao-academica-api
+
+#### 🏦 NovaBank — Sistema de Banco Digital API
+API REST de banco digital: clientes, contas, depósito, saque, extrato e histórico de transações.
+- Diferencial: módulo de transferência **PIX** com gerenciamento de chaves PIX.
+- Arquitetura em camadas (Controller → Service → Repository).
+- Validação com Bean Validation, segurança com JWT e documentação Swagger/OpenAPI.
+- **Tecnologias:** Java 21, Spring Boot, Spring Data JPA, Hibernate, PostgreSQL, Bean Validation, Lombok, Swagger/OpenAPI, JWT
+- **Repositório:** https://github.com/Guui360gpa/novabank-api
+
+#### 🎬 Screenmatch — Plataforma de Streaming API
+API RESTful integrada à OMDb API para buscar, catalogar e consultar filmes e séries, simulando o back-end de uma plataforma de streaming.
+- Persistência em banco relacional com diferentes tipos de consulta via Spring Data JPA.
+- **Tecnologias:** Java, Spring Boot, Spring Data JPA, PostgreSQL, OMDb API, Maven
+- **Repositório:** https://github.com/Guui360gpa/screenmatch-api-rest
+
+#### 🎟️ Plataforma de Eventos por Lote API
+Criação e gestão de eventos com venda de ingressos em lotes progressivos (ex.: 1º lote R$50, 2º lote R$80).
+- Controle de concorrência em tempo real.
+- Autenticação com JWT + refresh token.
+- **Tecnologias:** Java, Spring Boot, Spring Security, JWT
+- **Repositório:** https://github.com/Guui360gpa/plataforma-de-eventos-por-lote-api
+
+#### 🚗 Consulta FIPE
+Aplicação full-stack para consultar preços FIPE de veículos.
+- Back-end Spring Boot integrado a API externa; busca por categoria, marca, modelo e ano.
+- Front-end em React + TypeScript.
+- **Repositório:** https://github.com/Guui360gpa/consulta-fipe-spring
+
+#### 💬 Finance Chat Bot
+Assistente financeiro pessoal via Telegram.
+- **Tecnologias:** Java, Spring Boot, Telegram Bot API
+- **Repositório:** https://github.com/Guui360gpa/finance-chat-bot
+
+### ⭐ Destaques — Dados & SQL
+
+#### 🛒 Conecta_Comercio — Banco de dados relacional (SQL Server)
+Projeto acadêmico de banco de dados relacional para um cenário comercial, com foco em integridade, consistência e gerenciamento de dados.
+- Modelagem, JOINs, Views, CTEs, Stored Procedures, User-Defined Functions, Triggers, transações, tratamento de erros, permissões, backup e otimização com índices.
+- **Tecnologias:** Microsoft SQL Server, T-SQL, SSMS
+- **Repositório:** https://github.com/Guui360gpa/dbConecta_Comercio
+
+#### 📚 Banco de Dados Biblioteca (SQL Server)
+Modelagem relacional com 7 tabelas e relacionamentos N:N, com restrições de integridade.
+- Consultas analíticas com JOINs, agregações, CASE e paginação para gerar indicadores de empréstimos e acervo.
+- **Repositório:** https://github.com/Guui360gpa/dbBiblioteca
+
+#### 🧾 Banco de Dados Vendas (SQL Server)
+Modelagem de clientes, produtos, pedidos e itens, com constraints de integridade e índices para otimizar consultas.
+- Scripts DDL, DML e DQL documentados.
+- **Repositório:** https://github.com/Guui360gpa/dbVendas
+
+### Outras APIs REST
+| Projeto | Descrição | Link |
+|---|---|---|
+| Crypto Price Search | Cotação de criptomoedas em tempo real via API CoinGecko | https://github.com/Guui360gpa/crypto-price-search-api-client |
+| Vall Med API | Gerenciamento de consultório médico | https://github.com/Guui360gpa/vall-med-api |
+| Reserva de Sala API | Reserva de salas por capacidade e horário, com validação de conflitos | https://github.com/Guui360gpa/reserva-de-sala-api |
+| Adopet API | Adoção de animais: abrigos, pets, tutores e processo de adoção | https://github.com/Guui360gpa/adopet-api-rest |
+| SmashPoint Lanchonete API | API para lanchonete | https://github.com/Guui360gpa/smashpoint-lanchonete-api-java |
+| Screen Sound API | API de músicas e artistas | https://github.com/Guui360gpa/screen-sound-api |
+
+### Estudos e acadêmicos
+| Projeto | Descrição | Link |
+|---|---|---|
+| Design Patterns Java | Implementações comentadas dos padrões de projeto | https://github.com/Guui360gpa/design-patterns-java |
+| LeetCode Java | Exercícios de algoritmos | https://github.com/Guui360gpa/leetcode-java |
+| University Data Structure | Estruturas de dados em Java | https://github.com/Guui360gpa/university-data-structure |
+| Aulas Python | Estrutura de Dados em Python (FATEC) | https://github.com/Guui360gpa/aulas-python |
+| Laboratório de Conjuntos | Trabalho em equipe — Teoria dos Conjuntos | https://github.com/Guui360gpa/laboratorio-de-conjuntos |
+| Java Foundations (Oracle) | Atividades do curso Oracle | https://github.com/Guui360gpa/java-foundations-oracle-certificate |
+| Pong Java | Jogo Pong para dois jogadores | https://github.com/Guui360gpa/Pong-java |
+
+---
+
+## 9. Estrutura sugerida do site
+
+1. **Hero** — nome, título, tagline, frase de impacto; botões: Ver projetos · Baixar currículo · Contato
+2. **Sobre** — texto da seção 2 + foto
+3. **Áreas de atuação** — dois cards: Backend Java / Dados & BI
+4. **Competências** — grid de ícones por categoria (incluindo IA)
+5. **Projetos** — filtro por categoria (Backend · Dados/SQL · Estudos); cards com imagem, descrição, tags e links
+6. **Experiência** — ASA
+7. **Formação & Certificações** — linha do tempo (FATEC, Ensino Médio, cursos)
+8. **Contato** — e-mail, WhatsApp, LinkedIn, GitHub e formulário
+9. **Download de currículo** — dois botões: "Backend Java" e "Dados & BI"
+
+Referências visuais: pasta `referencias/` (christendijoux.com, slxmanagement.com, imagens 01 e 02).
+
+---
+
+## 10. Pendências
+- [ ] Foto de perfil profissional
+- [ ] Prints/GIFs dos projetos destaque
+- [ ] Links das credenciais dos certificados
+- [ ] Copiar os PDFs dos currículos para a pasta do site (ex.: `assets/cv/`)
+- [ ] Decidir se o telefone aparece publicamente no site ou só o e-mail/LinkedIn
