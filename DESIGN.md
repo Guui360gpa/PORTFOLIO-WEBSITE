@@ -1,0 +1,210 @@
+# DESIGN.md — Portfolio Guilherme Paiva Alves
+
+Fonte da verdade para **toda decisão visual**. Conteúdo fica no `PORTFOLIO_DADOS.md` e stack/projeto no `CLAUDE.md`.
+
+## 1. Referências
+
+| Referência | O que aproveitar |
+|---|---|
+| `referencias/Referencia 01.png` + slxmanagement.com | Hero escuro com uma grande visualização em partículas/linhas e o título à esquerda. Card de conteúdo com **cantos em colchete**. Grid de serviços com bordas finas e setas `→`. Labels mono em caixa alta e espaçadas. Contador de scroll `100%` no rodapé. |
+| `referencias/Referencia 02.png` + christendijoux.com | Tipografia display **condensada gigante** (nome ocupando a largura toda). Estética "terminal/engenharia": metadados mono (`01 / 02`, coordenadas, horário local). Ilustrações monocromáticas em linhas e pontos (globo pontilhado, raios, ondas, espiral). Skills em caixas com bordas. Experiência em linhas de tabela. Numeração 01–06 em "Impacto". Nome gigante no rodapé. |
+
+**Regra:** são inspirações. Não copie textos, logos, ilustrações nem layouts pixel a pixel. Recrie o *clima* com conteúdo e arte próprios.
+
+## 2. Conceito
+
+**"Console de engenharia back-end."** Interface monocromática, escura e técnica, como um painel de observabilidade/terminal. Ela comunica o perfil do Guilherme: APIs, dados, infraestrutura. A sensação é de precisão, com linhas de 1px, grid visível, metadados em mono e tipografia display condensada como elemento gráfico.
+
+Palavras-chave: **monocromático · técnico · editorial · preciso · silencioso.**
+
+## 3. Cores
+
+Paleta quase só preto e branco "papel". Hierarquia por **opacidade**, não por cor. Um único acento, usado com parcimônia.
+
+```css
+:root {
+  /* base */
+  --ink:        #050505;  /* fundo principal */
+  --stage:      #0b0b0b;  /* fundo de seções/cards alternados */
+  --surface:    #151515;  /* inputs, hover de células */
+  --paper:      #f2f2ee;  /* texto principal (off-white quente) */
+
+  /* texto por opacidade do papel */
+  --text-1: #f2f2ee;            /* títulos */
+  --text-2: rgb(242 242 238 / .70); /* parágrafos */
+  --text-3: rgb(242 242 238 / .45); /* labels, metadados */
+  --text-4: rgb(242 242 238 / .25); /* desabilitado, decoração */
+
+  /* linhas */
+  --line:        rgb(242 242 238 / .12);
+  --line-strong: rgb(242 242 238 / .28);
+
+  /* acento único (verde "CRT", ligado a status/online/terminal) */
+  --accent:      #a2c8b1;
+  --accent-dim:  rgb(162 200 177 / .15);
+}
+```
+
+Uso do acento: indicador "disponível para estágio" (ponto pulsando), cursor piscando, foco de teclado, hover de links de ação e tags `ATIVO/EM ANDAMENTO`. **Nunca** em grandes áreas.
+
+Contraste: `--text-2` sobre `--ink` passa AA. `--text-3` só em texto ≥ 12px de labels/metadados. `--text-4` nunca para informação essencial.
+
+Modo claro: inverte `--ink` ↔ `--paper` (fase futura; não é prioridade).
+
+## 4. Tipografia
+
+| Papel | Fonte | Uso |
+|---|---|---|
+| Display | **Big Shoulders Display** (700–800) | Nome no hero, títulos de seção em CAIXA ALTA, nome gigante no rodapé, números grandes |
+| Texto | **Inter** (400/500) | Parágrafos, títulos de cards, descrições |
+| Mono | **JetBrains Mono** (400/500) | Navegação, labels, metadados, tags de tecnologia, botões, código |
+
+Todas pelo Google Fonts (ou `@fontsource`), com `font-display: swap`.
+
+### Escala (fluida com `clamp`)
+| Token | Tamanho | Fonte | Detalhes |
+|---|---|---|---|
+| `display-xl` | `clamp(4rem, 16vw, 14rem)` | Display | `line-height: .85`, uppercase, `letter-spacing: -.01em`. Nome no hero e no rodapé |
+| `display-l` | `clamp(2.5rem, 6vw, 5rem)` | Display | `line-height: .95`, uppercase. Títulos de seção |
+| `h3` | `clamp(1.5rem, 2.5vw, 2.25rem)` | Inter 400 | `letter-spacing: -.02em`. Frases de destaque (estilo SLX) |
+| `h4` | `1.125rem` | Inter 500 | Títulos de cards e projetos |
+| `body` | `1rem` / `1.0625rem` | Inter 400 | `line-height: 1.65`, `max-width: 65ch`, cor `--text-2` |
+| `small` | `.875rem` | Inter | Descrições secundárias |
+| `label` | `.6875rem`–`.75rem` | Mono 500 | uppercase, `letter-spacing: .25em`, cor `--text-3` |
+| `tag` | `.6875rem` | Mono | uppercase, `letter-spacing: .08em` |
+
+## 5. Grid, espaçamento e layout
+
+- **Container:** `max-width: 1280px`, padding lateral `clamp(1rem, 4vw, 2.5rem)`.
+- **Grid:** 12 colunas no desktop, 4 no mobile, gap `1.5rem`.
+- **Espaçamento base:** múltiplos de 4px. Seções com `padding-block: clamp(5rem, 12vw, 10rem)`.
+- **Bordas:** sempre 1px, `--line`. Destaque/hover com `--line-strong`.
+- **Raio:** `0`. Tudo reto. A única exceção são pontos de status (círculos).
+- **Moldura da página:** borda fina de 4–8px de respiro ao redor do viewport (como em christendijoux), opcional no mobile.
+
+### Cabeçalho de seção (padrão para todas)
+```
+01 / 08  ·  SOBRE                          ← label mono, --text-3
+FROM CODE TO DATA                          ← display-l
+───────────────────────────────────────    ← linha --line
+```
+Índice numérico `NN / 08` + nome da seção em mono à esquerda. Metadado opcional à direita (ex.: `STACK · 24`, `2026 — HOJE`).
+
+## 6. Componentes
+
+### Navegação (topo, fixa)
+- Esquerda: monograma `GPA` + nome em mono pequeno (`GUILHERME PAIVA` / `BACKEND · DADOS`).
+- Direita: links mono uppercase espaçados (`SOBRE  PROJETOS  EXPERIÊNCIA  CONTATO`), prefixados por índice (`01  SOBRE`).
+- Extrema direita: relógio local `OSASCO, SP · 14:32` em mono `--text-3`.
+- Fundo transparente que vira `--ink` com 80% de opacidade + `backdrop-blur(12px)` + borda inferior `--line` ao rolar.
+- Mobile: botão `MENU` em mono, abrindo um overlay em tela cheia com os links em `display-l`.
+
+### Hero
+- Label superior: `● DISPONÍVEL PARA ESTÁGIO · OSASCO, SP` (ponto em `--accent` pulsando).
+- Bloco de 3 linhas em display médio à esquerda: `CONSTRUINDO / APIS QUE / SUSTENTAM DADOS`.
+- **Nome em `display-xl`** ocupando a largura: `GUILHERME PAIVA`.
+- Faixa com três palavras em display grande separadas: `MODELAR · INTEGRAR · ENTREGAR`. A do meio fica em contorno (`-webkit-text-stroke: 1px var(--line-strong); color: transparent`).
+- Subtítulo mono: `JAVA • SPRING BOOT • REST APIS • POSTGRESQL`.
+- Visual à direita/fundo: **campo de partículas/linhas monocromáticas** em `<canvas>` (inspiração SLX), algo que lembre fluxo de dados/requisições convergindo para um núcleo. Leve, pausado fora da viewport e estático com `prefers-reduced-motion`.
+- CTAs: botões mono `VER PROJETOS →` (primário) e `BAIXAR CV ↓` (secundário).
+
+### Card "ficha técnica" (estilo terminal, ao lado do Sobre)
+Tabela mono com pares chave/valor e borda `--line`:
+```
+PERFIL      ─────────────────────
+NOME        GUILHERME PAIVA ALVES
+FOCO        BACKEND JAVA · DADOS
+BASE        OSASCO, SP — BR
+FORMAÇÃO    FATEC · DSM (2º SEM)
+STATUS      ● DISPONÍVEL
+IDIOMAS     PT (NATIVO) · EN (B1)
+[ VER CURRÍCULO ]  [ BAIXAR PDF ↓ ]
+```
+
+### Card com cantos em colchete (estilo SLX)
+Usado para o bloco "Em resumo"/"Áreas de atuação". Sem borda completa: só **4 cantos em L** de 12px em `--line-strong`, com um label mono no topo, precedido por uma barra vertical `| EM RESUMO`.
+
+### Grid de serviços/áreas (estilo SLX)
+Grade 2 colunas com células separadas por linhas de 1px. Cada célula traz título Inter 500 + `→`, com descrição `--text-3` embaixo. No hover, fundo `--surface` e a seta desloca 4px.
+
+### Blocos de área com ilustração (estilo Christen)
+Alternância esquerda/direita: ilustração monocromática em linhas/pontos + label `NN · CATEGORIA` + título display + 1 parágrafo. Sugestões de arte própria:
+- **Backend & APIs:** feixes de linhas convergindo a um ponto (requisições → servidor)
+- **Bancos de dados:** cilindros/tabelas em wireframe ou grade de pontos
+- **Dados & BI:** ondas empilhadas (estilo "ridgeline") representando séries de dados
+- **Segurança:** malha/escudo em wireframe
+Gerar em SVG ou canvas, sempre em `--paper` com opacidades variadas.
+
+### Skills
+Grade de caixas com borda `--line`. Cada caixa tem cabeçalho mono (`BACKEND`, contador `08` à direita) e tags mono dentro. Tag: `padding: 2px 8px`, borda `--line`, uppercase. Abaixo, uma linha com "áreas de domínio" em Inter separadas por `·`.
+
+### Experiência / Formação (linhas de tabela)
+Cada item é uma linha com 3 colunas: período mono (`2026 — HOJE`) | cargo em display/Inter + organização em label | descrição + tags. Separadas por `--line`.
+
+### Impacto / números
+Grade de 3×2 com numeração mono `01`–`06` e um número/destaque grande em display (ex.: `25+ REPOSITÓRIOS`, `9 APIS REST`, `11 CERTIFICAÇÕES`), seguido de uma frase curta. Usar só números reais do `PORTFOLIO_DADOS.md`.
+
+### Projetos
+- Destaques: card grande com imagem/print em **escala de cinza** (`filter: grayscale(1)`) que ganha cor no hover. Traz label `NN / 09`, título, descrição, tags mono e links `REPO ↗` / `DEMO ↗`.
+- Filtro no topo: botões mono `TODOS · BACKEND · DADOS · ESTUDOS`. O ativo tem sublinhado/borda.
+- Lista secundária: linhas de tabela (nome | descrição | stack | `↗`).
+
+### Contato
+- Título display `VAMOS CONVERSAR`.
+- E-mail grande em Inter com `↗`.
+- Formulário em card com borda: labels mono numerados (`01 NOME`, `02 E-MAIL`, `03 MENSAGEM`). Inputs sem borda, só com linha inferior `--line`. Foco em `--accent`. Botão `ENVIAR MENSAGEM →`.
+- Botões mono `GITHUB ↗` e `LINKEDIN ↗`.
+
+### Rodapé
+- Ilustração de linhas/ondas sutil.
+- **Nome gigante** `GUILHERME PAIVA` em `display-xl`, contorno ou `--text-4`.
+- 4 colunas mono: Navegação · Social · Currículos · Local/horário.
+- Linha final: `© 2026 GUILHERME PAIVA ALVES` | `FEITO COM ASTRO` | `VOLTAR AO TOPO ↑`.
+- Indicador fixo de progresso de scroll `000%` → `100%` em mono, no canto inferior (estilo SLX).
+
+### Botões e links
+| Tipo | Estilo |
+|---|---|
+| Primário | Fundo `--paper`, texto `--ink`, mono uppercase `.75rem`, `letter-spacing .2em`, padding `14px 20px`, raio 0. Hover inverte (borda `--paper`, fundo transparente). |
+| Secundário | Borda `--line-strong`, texto `--paper`. Hover: borda `--paper`. |
+| Link de texto | Mono uppercase com `→` e sublinhado de 1px. Hover: seta anda 4px, cor `--accent`. |
+
+### Detalhes "técnicos" decorativos (usar com moderação)
+- Coordenadas/metadados mono nos cantos de seções (`23.5329° S, 46.7919° W`, horário local).
+- Linhas de grade sutis de fundo (`--line` a 50%).
+- Cursor de texto piscando `▍` no hero.
+- Ruído/grain muito leve sobre o fundo (opacity ≤ .04).
+
+## 7. Movimento
+
+- **Princípio:** discreto e funcional. Nada de bounce.
+- Easing padrão `cubic-bezier(.2, .7, .2, 1)`. Duração `.2s` para hover e `.6–.8s` para entradas.
+- **Entrada de seções:** fade + translateY(16px), via `IntersectionObserver`, com stagger de 60ms entre itens.
+- **Títulos display:** revelação por máscara (linha sobe de dentro de `overflow: hidden`).
+- **Hero canvas:** partículas com movimento lento e contínuo, reagindo levemente ao mouse. FPS limitado e pausa fora da tela.
+- **Texto "decodificando":** labels mono podem "embaralhar" caracteres antes de assentar (uma vez, no load).
+- `prefers-reduced-motion: reduce` desliga tudo o que for de movimento, deixando só o estado final.
+
+## 8. Responsividade
+
+| Breakpoint | Ajustes |
+|---|---|
+| `< 640px` | 1 coluna. Nav vira `MENU`. `display-xl` ~16vw. Grids 2 colunas viram 1. Canvas do hero simplificado ou trocado por SVG estático. Moldura removida. |
+| `640–1024px` | Grids de 2 colunas. Ilustrações acima do texto. |
+| `> 1024px` | Layout completo com alternância esquerda/direita e ficha técnica ao lado do Sobre. |
+
+## 9. Imagens e ícones
+
+- Prints de projetos: `.webp`, proporção 16:10, em escala de cinza por padrão.
+- Ícones de tecnologia (`simple-icons`) **monocromáticos** em `--paper`, nunca nas cores das marcas.
+- Ícones de interface (`lucide`) com stroke 1.5px. Setas preferencialmente como caracteres (`→ ↗ ↓`).
+- Foto de perfil (quando houver): P&B, alto contraste, recorte quadrado com cantos em colchete.
+- Favicon: monograma `GP` em Big Shoulders sobre `--ink`.
+- OG image: fundo `--ink`, nome em display, subtítulo mono, uma linha da ilustração do hero.
+
+## 10. Acessibilidade visual
+
+- Foco visível: `outline: 1px solid var(--accent); outline-offset: 3px`.
+- Texto em contorno (stroke) é **decorativo**: o nome real também existe em texto normal (ou `aria-label`).
+- Canvas e ilustrações com `aria-hidden="true"`.
+- Área de toque mínima de 44px no mobile.
