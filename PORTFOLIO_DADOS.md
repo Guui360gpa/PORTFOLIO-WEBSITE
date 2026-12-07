@@ -24,6 +24,12 @@
 ### Frase de impacto (hero)
 > Construo APIs REST robustas com Java e Spring Boot — e transformo dados em decisões.
 
+### Textos de apoio do hero (definidos no `DESIGN.md` §6)
+- Status: Disponível para estágio · Osasco, SP
+- Manchete em 3 linhas: Construindo / APIs que / sustentam dados
+- Faixa: Modelar · Integrar · Entregar
+- Coordenadas (metadado decorativo): 23.5329° S, 46.7919° W
+
 ---
 
 ## 2. Sobre mim
@@ -259,3 +265,7 @@ Referências visuais: pasta `referencias/` (christendijoux.com, slxmanagement.co
 - [x] Telefone nos PDFs dos currículos: decisão de manter como está
 - [x] Typo "Certficações" no currículo de Dados: decisão de manter como está
 - [x] Telefone no site: decisão de mostrar (seção Contato, com link WhatsApp)
+- [ ] Stack (tecnologias) dos projetos sem tecnologia listada: Vall Med, Reserva de Sala, Adopet, SmashPoint, Screen Sound e Laboratório de Conjuntos (hoje o site mostra a lista de stack vazia para eles)
+- [ ] Domínio final do site (provisório: `guilhermepaiva.dev`, usado no sitemap e no Open Graph)
+- [ ] ID do formulário (Formspree): criar o formulário em formspree.io e colocar o ID em `.env` (`PUBLIC_FORMSPREE_ID`, modelo em `.env.example`) e nas variáveis de ambiente da Vercel. Sem ele, o botão "Enviar" fica desativado e o site indica o e-mail
+- [ ] Revisar os textos curtos do bloco "Impacto" (`src/data/impact.ts`): os números são contados dos dados, mas os rótulos foram redigidos a partir deles
