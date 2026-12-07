@@ -1,0 +1,78 @@
+---
+import SectionHeader from './SectionHeader.astro';
+import BracketFrame from './BracketFrame.astro';
+import Beams from './illustrations/Beams.astro';
+import Ridgeline from './illustrations/Ridgeline.astro';
+import { profile } from '../data/profile';
+import { pad2 } from '../data/sections';
+
+const summary: Record<(typeof profile.areas)[number]['id'], { role: string; stack: string }> = {
+  backend: { role: 'Área principal', stack: profile.tagline.join(' · ') },
+  dados: { role: 'Área secundária', stack: profile.secondaryTitle },
+};
+const art = { backend: Beams, dados: Ridgeline };
+---
+
+<section id="areas" class="section border-t border-line bg-stage" aria-labelledby="areas-title">
+  <div class="container-site">
+    <SectionHeader id="areas" meta={`${pad2(profile.areas.length)} frentes`} />
+
+    <BracketFrame class="p-6 sm:p-10" label="Em resumo" data-reveal>
+      <p class="max-w-[30ch] text-h3 leading-snug text-text-1">{profile.title} · {profile.secondaryTitle}</p>
+      <p class="mt-4 max-w-[60ch]">{profile.status}.</p>
+
+      <ul class="mt-10 grid border border-line sm:grid-cols-2">
+        {
+          profile.areas.map((area, i) => (
+            <li class:list={['border-line', i > 0 && 'border-t sm:border-t-0 sm:border-l']}>
+              <a
+                href="#projetos"
+                data-filter-link={area.id}
+                class="area-cell group flex min-h-24 flex-col justify-center gap-1 px-6 py-5 transition-colors duration-200 hover:bg-surface"
+              >
+                <span class="text-h4 font-medium text-text-1">
+                  {area.name}{' '}
+                  <span class="arrow inline-block transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">
+                    →
+                  </span>
+                </span>
+                <span class="text-small text-text-3">
+                  {summary[area.id].role} · {summary[area.id].stack}
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </BracketFrame>
+
+    <div class="mt-20 flex flex-col gap-20 sm:mt-28 sm:gap-28">
+      {
+        profile.areas.map((area, i) => {
+          const Art = art[area.id];
+          return (
+            <article class="grid items-center gap-10 lg:grid-cols-12 lg:gap-6" data-reveal>
+              <div class:list={['lg:col-span-6', i % 2 === 1 && 'lg:order-2 lg:col-start-7']}>
+                <Art />
+              </div>
+              <div class:list={['lg:col-span-5', i % 2 === 0 ? 'lg:col-start-8' : 'lg:order-1 lg:col-start-1']}>
+                <p class="label">
+                  {pad2(i + 1)} · {summary[area.id].role}
+                </p>
+                <h3 class="display mt-4 text-[clamp(2rem,4vw,3.25rem)] leading-[0.95]">{area.name}</h3>
+                <ul class="mt-8 border-t border-line">
+                  {area.items.map((item) => (
+                    <li class="flex items-baseline gap-4 border-b border-line py-3">
+                      <span class="font-mono text-tag text-text-3" aria-hidden="true">→</span>
+                      <span class="text-text-2">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>

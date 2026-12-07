@@ -1,0 +1,145 @@
+---
+import { profile } from '../data/profile';
+import { navSections, pad2 } from '../data/sections';
+
+const place = `${profile.location.city}, ${profile.location.region}`;
+---
+
+<header
+  data-nav
+  class="fixed inset-x-0 top-0 z-50 border-b border-transparent transition-[background-color,border-color] duration-200"
+>
+  <div class="container-site flex h-16 items-center justify-between gap-6">
+    <a href="#inicio" class="flex min-h-11 items-center gap-3">
+      <span
+        class="font-display grid h-9 place-items-center border border-line-strong px-2 text-xl leading-none font-extrabold tracking-wide text-text-1"
+        aria-hidden="true">{profile.initials}</span
+      >
+      <span class="flex flex-col font-mono text-[0.625rem] leading-tight tracking-[0.2em] uppercase">
+        <span class="text-text-1">{profile.shortName}</span>
+        <span class="text-text-3">Backend · Dados</span>
+        <span class="sr-only">, voltar ao início</span>
+      </span>
+    </a>
+
+    <nav aria-label="Principal" class="hidden md:block">
+      <ul class="flex items-center gap-6 lg:gap-8">
+        {
+          navSections.map((s) => (
+            <li>
+              <a href={`#${s.id}`} class="nav-link flex min-h-11 items-center gap-2 font-mono text-[0.6875rem] tracking-[0.2em] text-text-2 uppercase transition-colors duration-200 hover:text-text-1">
+                <span class="text-text-3" aria-hidden="true">{pad2(s.index)}</span>
+                {s.name}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <p class="label hidden xl:block">
+      {place} · <time data-clock data-tz={profile.location.timeZone}>--:--</time>
+    </p>
+
+    <button
+      type="button"
+      data-menu-toggle
+      class="flex min-h-11 min-w-11 items-center justify-center font-mono text-[0.75rem] tracking-[0.25em] text-text-1 uppercase md:hidden"
+      aria-expanded="false"
+      aria-controls="menu-overlay"
+    >
+      <span data-menu-label>Menu</span>
+    </button>
+  </div>
+</header>
+
+<div
+  id="menu-overlay"
+  data-menu
+  hidden
+  class="fixed inset-0 z-40 flex flex-col bg-ink px-[var(--gutter)] pt-24 pb-8 md:hidden"
+>
+  <nav aria-label="Menu" class="flex-1">
+    <ul class="border-t border-line">
+      {
+        navSections.map((s) => (
+          <li class="border-b border-line">
+            <a href={`#${s.id}`} data-menu-link class="flex items-baseline justify-between gap-4 py-4">
+              <span class="display text-display-l">{s.name}</span>
+              <span class="label" aria-hidden="true">{pad2(s.index)}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <p class="label">
+    {place} · <time data-clock data-tz={profile.location.timeZone}>--:--</time>
+  </p>
+</div>
+
+<style>
+  [data-nav][data-scrolled='true'],
+  [data-nav][data-open='true'] {
+    background-color: rgb(5 5 5 / 0.8);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom-color: var(--line);
+  }
+</style>
+
+<script>
+
+  // Local clock (Osasco, SP)
+  const clocks = document.querySelectorAll<HTMLTimeElement>('[data-clock]');
+  const fmt = new Intl.DateTimeFormat('pt-BR', {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: clocks[0]?.dataset.tz ?? 'America/Sao_Paulo',
+  });
+  const tick = () => {
+    const now = new Date();
+    const text = fmt.format(now);
+    clocks.forEach((c) => {
+      c.textContent = text;
+      c.dateTime = now.toISOString();
+    });
+  };
+  tick();
+  setInterval(tick, 15_000);
+
+  // Background on scroll
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
+  const onScroll = () => {
+    if (nav) nav.dataset.scrolled = String(window.scrollY > 8);
+  };
+  requestAnimationFrame(onScroll);
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // Mobile overlay menu
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  const label = document.querySelector<HTMLElement>('[data-menu-label]');
+
+  const setOpen = (open: boolean) => {
+    if (!toggle || !menu || !nav) return;
+    menu.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    nav.dataset.open = String(open);
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+    if (label) label.textContent = open ? 'Fechar' : 'Menu';
+    if (open) menu.querySelector<HTMLAnchorElement>('a')?.focus();
+  };
+
+  toggle?.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+  menu?.querySelectorAll('[data-menu-link]').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && toggle?.getAttribute('aria-expanded') === 'true') {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => {
+    if (e.matches) setOpen(false);
+  });
+</script>

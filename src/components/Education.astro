@@ -1,0 +1,54 @@
+---
+import SectionHeader from './SectionHeader.astro';
+import { academicSubjects, courses, degrees } from '../data/education';
+import { pad2 } from '../data/sections';
+
+const done = courses.filter((c) => c.status === 'Concluído').length;
+---
+
+<section id="formacao" class="section border-t border-line" aria-labelledby="formacao-title">
+  <div class="container-site">
+    <SectionHeader id="formacao" meta={`Cursos · ${pad2(courses.length)}`} />
+
+    <h3 class="label mb-6">Formação acadêmica</h3>
+    <ol class="border-t border-line" data-stagger>
+      {
+        degrees.map((d) => (
+          <li class="grid gap-4 border-b border-line py-8 lg:grid-cols-12 lg:gap-6">
+            <p class="label lg:col-span-2">{d.period}</p>
+            <div class="lg:col-span-6">
+              <h4 class="text-h4 font-medium text-text-1">{d.course}</h4>
+              <p class="label mt-2">{d.institution}</p>
+            </div>
+            <p class="lg:col-span-4 lg:text-right">
+              <span class:list={['tag', d.current ? 'border-accent text-accent' : 'text-text-2']}>{d.status}</span>
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="mt-6 text-small text-text-3">
+      <span class="label mr-3">Disciplinas</span>
+      {academicSubjects.join(' · ')}
+    </p>
+
+    <div class="mt-20 flex flex-wrap items-baseline justify-between gap-4">
+      <h3 class="label">Cursos e certificações</h3>
+      <p class="label">{pad2(done)} concluídos · {pad2(courses.length - done)} em andamento</p>
+    </div>
+    <ol class="mt-6 border-t border-line" data-stagger>
+      {
+        courses.map((c, i) => (
+          <li class="grid grid-cols-[2.5rem_1fr] items-baseline gap-x-4 gap-y-1 border-b border-line py-4 sm:grid-cols-[2.5rem_1fr_14rem_9rem] sm:gap-6">
+            <span class="font-mono text-tag text-text-3" aria-hidden="true">{pad2(i + 1)}</span>
+            <span class="text-text-1">{c.name}</span>
+            <span class="col-start-2 font-mono text-tag tracking-[0.08em] text-text-3 uppercase sm:col-start-auto">{c.institution}</span>
+            <span class="col-start-2 sm:col-start-auto sm:text-right">
+              <span class:list={['tag', c.status === 'Em andamento' ? 'border-accent text-accent' : 'text-text-3']}>{c.status}</span>
+            </span>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

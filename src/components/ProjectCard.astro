@@ -1,0 +1,87 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { pad2 } from '../data/sections';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  index: number;
+  total: number;
+  wide?: boolean;
+}
+
+const { project, index, total, wide = false } = Astro.props;
+const p = project.data;
+const categoryLabel = { backend: 'Backend', dados: 'Dados & SQL', estudos: 'Estudos' }[p.category];
+---
+
+<article
+  data-category={p.category}
+  class:list={['project-card group flex flex-col border border-line bg-ink transition-colors duration-200 hover:border-line-strong', wide && 'lg:col-span-2 lg:grid lg:grid-cols-2']}
+>
+  {
+    p.image && (
+      <div class:list={['overflow-hidden border-b border-line', wide && 'lg:border-r lg:border-b-0']}>
+        <Image
+          src={p.image}
+          alt={`Cartão do projeto ${p.title}`}
+          width={1280}
+          height={800}
+          loading="lazy"
+          class="project-img block aspect-[16/10] w-full object-cover"
+        />
+      </div>
+    )
+  }
+  <div class="flex flex-1 flex-col p-6 sm:p-8">
+    <div class="flex items-center justify-between gap-4">
+      <span class="label">
+        {pad2(index)} / {pad2(total)}
+      </span>
+      <span class="label">{categoryLabel}</span>
+    </div>
+    <h3 class="mt-5 text-[1.375rem] leading-tight font-medium tracking-[-0.01em] text-text-1">{p.title}</h3>
+    <p class="mt-3 text-small">{p.description}</p>
+    {
+      p.highlights.length > 0 && (
+        <ul class="mt-5 space-y-2 text-small text-text-3">
+          {p.highlights.map((h) => (
+            <li class="flex gap-3">
+              <span class="font-mono text-text-3" aria-hidden="true">→</span>
+              <span>{h}</span>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <ul class="mt-6 flex flex-wrap gap-2" aria-label="Tecnologias">
+      {p.tech.map((t) => <li class="tag text-text-2">{t}</li>)}
+    </ul>
+    <div class="mt-auto flex flex-wrap gap-6 pt-6">
+      <a href={p.repo} target="_blank" rel="noopener noreferrer" class="link-arrow">
+        Repo <span class="arrow" aria-hidden="true">↗</span><span class="sr-only"> de {p.title} no GitHub (abre em nova aba)</span>
+      </a>
+      {
+        p.demo && (
+          <a href={p.demo} target="_blank" rel="noopener noreferrer" class="link-arrow">
+            Demo <span class="arrow" aria-hidden="true">↗</span><span class="sr-only"> de {p.title} (abre em nova aba)</span>
+          </a>
+        )
+      }
+    </div>
+  </div>
+</article>
+
+<style>
+  .project-img {
+    filter: grayscale(1);
+    transition:
+      filter 0.4s var(--ease),
+      transform 0.6s var(--ease);
+  }
+  .project-card:hover .project-img,
+  .project-card:focus-within .project-img {
+    filter: grayscale(0);
+    transform: scale(1.02);
+  }
+</style>

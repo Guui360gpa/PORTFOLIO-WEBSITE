@@ -1,0 +1,40 @@
+---
+import SectionHeader from './SectionHeader.astro';
+import { experiences } from '../data/experience';
+import { pad2 } from '../data/sections';
+---
+
+<section id="experiencia" class="section border-t border-line bg-stage" aria-labelledby="experiencia-title">
+  <div class="container-site">
+    <SectionHeader id="experiencia" meta={`Registros · ${pad2(experiences.length)}`} />
+
+    <ol class="border-t border-line" data-stagger>
+      {
+        experiences.map((xp) => (
+          <li class="grid gap-6 border-b border-line py-8 lg:grid-cols-12 lg:gap-6">
+            <p class="label lg:col-span-2">{xp.current ? `${xp.period} — hoje` : xp.period}</p>
+            <div class="lg:col-span-4">
+              <h3 class="display text-[clamp(1.75rem,3vw,2.5rem)] leading-[0.95]">{xp.role}</h3>
+              <p class="label mt-3">
+                {xp.organization} · {xp.organizationDetail}
+              </p>
+            </div>
+            <div class="lg:col-span-6">
+              <ul class="space-y-3">
+                {xp.highlights.map((h) => (
+                  <li class="flex gap-3">
+                    <span class="font-mono text-text-3" aria-hidden="true">→</span>
+                    <span>{h}</span>
+                  </li>
+                ))}
+              </ul>
+              <ul class="mt-6 flex flex-wrap gap-2" aria-label="Tecnologias">
+                {xp.tech.map((t) => <li class="tag text-text-2">{t}</li>)}
+              </ul>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

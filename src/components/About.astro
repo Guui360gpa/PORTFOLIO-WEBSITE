@@ -1,0 +1,81 @@
+---
+import { Image } from 'astro:assets';
+import SectionHeader from './SectionHeader.astro';
+import BracketFrame from './BracketFrame.astro';
+import { profile } from '../data/profile';
+import { degrees } from '../data/education';
+import { inlineMd } from '../lib/text';
+
+const current = degrees.find((d) => d.current) ?? degrees[0];
+const [lead, ...rest] = profile.about;
+
+const facts: { key: string; value: string; status?: boolean }[] = [
+  { key: 'Nome', value: profile.name },
+  { key: 'Foco', value: `${profile.areas.map((a) => a.name).join(' · ')}` },
+  { key: 'Base', value: `${profile.location.city}, ${profile.location.region} — ${profile.location.countryCode}` },
+  { key: 'Formação', value: current ? `${current.institution} · ${current.status}` : '' },
+  { key: 'Status', value: profile.hero.availability, status: true },
+  { key: 'Idiomas', value: profile.languages.map((l) => `${l.name} (${l.level})`).join(' · ') },
+];
+---
+
+<section id="sobre" class="section" aria-labelledby="sobre-title">
+  <div class="container-site">
+    <SectionHeader id="sobre" meta={`${profile.location.city}, ${profile.location.region}`} />
+
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-6" data-stagger>
+      <div class="lg:col-span-7">
+        <p class="text-h3 leading-snug text-text-1" set:html={inlineMd(lead ?? '')} />
+        <div class="mt-8 max-w-[65ch] space-y-5">
+          {rest.map((p) => <p set:html={inlineMd(p)} />)}
+        </div>
+        <p class="mt-8 max-w-[65ch] border-l border-accent pl-4 text-small">
+          <span class="label block !text-text-3">Foco atual</span>
+          <span class="mt-1 block text-text-1">{profile.currentFocus}</span>
+        </p>
+      </div>
+
+      <aside class="flex flex-col gap-6 lg:col-span-5 lg:col-start-8" aria-label="Ficha técnica">
+        <BracketFrame class="max-w-[260px] p-3">
+          <Image
+            src={profile.photo.src}
+            alt={profile.photo.alt}
+            width={profile.photo.width}
+            height={profile.photo.height}
+            loading="lazy"
+            class="block aspect-square w-full object-cover grayscale contrast-125"
+          />
+        </BracketFrame>
+
+        <div class="border border-line font-mono text-[0.75rem] uppercase">
+          <div class="flex items-center gap-4 border-b border-line px-4 py-3">
+            <span class="tracking-[0.25em] text-text-1">Perfil</span>
+            <span class="h-px flex-1 bg-line" aria-hidden="true"></span>
+          </div>
+          <dl>
+            {
+              facts.map((f) => (
+                <div class="grid grid-cols-[6.5rem_1fr] gap-4 border-b border-line px-4 py-3 last:border-b-0">
+                  <dt class="tracking-[0.2em] text-text-3">{f.key}</dt>
+                  <dd class="flex items-center gap-2 tracking-[0.06em] text-text-1">
+                    {f.status && <span class="status-dot" aria-hidden="true" />}
+                    {f.value}
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+          <div class="flex flex-wrap gap-2 border-t border-line p-4">
+            {
+              Object.values(profile.cv).map((cv, i) => (
+                <a href={cv.href} download class:list={['btn', i === 0 ? 'btn-primary' : 'btn-secondary']}>
+                  CV {cv.label} <span aria-hidden="true">↓</span>
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>

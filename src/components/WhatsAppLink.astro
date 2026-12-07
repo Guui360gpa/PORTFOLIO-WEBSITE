@@ -1,0 +1,45 @@
+---
+// Phone is public (CLAUDE.md › Privacidade) but never shipped as plain text in the
+// static HTML: digits go reversed + base64 and are assembled on the client.
+import { profile } from '../data/profile';
+
+interface Props {
+  variant?: 'button' | 'number';
+  class?: string;
+}
+
+const { variant = 'button', class: className } = Astro.props;
+const encoded = btoa([...profile.phone.e164].reverse().join(''));
+---
+
+<a
+  data-wa={encoded}
+  data-wa-variant={variant}
+  href="#contato"
+  target="_blank"
+  rel="noopener noreferrer"
+  hidden
+  class={className}
+>
+  {variant === 'button' ? <>WhatsApp <span class="arrow" aria-hidden="true">↗</span></> : <span data-wa-text />}
+</a>
+
+<script>
+  const format = (e164: string) => {
+    const local = e164.replace(/^55/, '');
+    const ddd = local.slice(0, 2);
+    const rest = local.slice(2);
+    return `(${ddd}) ${rest.slice(0, rest.length - 4)}-${rest.slice(-4)}`;
+  };
+
+  document.querySelectorAll<HTMLAnchorElement>('[data-wa]').forEach((a) => {
+    const digits = [...atob(a.dataset.wa ?? '')].reverse().join('');
+    if (!/^\d{10,15}$/.test(digits)) return;
+    const pretty = format(digits);
+    a.href = `https://wa.me/${digits}`;
+    a.setAttribute('aria-label', `WhatsApp ${pretty} (abre em nova aba)`);
+    const text = a.querySelector('[data-wa-text]');
+    if (text) text.textContent = pretty;
+    a.hidden = false;
+  });
+</script>

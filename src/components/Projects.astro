@@ -1,0 +1,123 @@
+---
+import { getCollection } from 'astro:content';
+import SectionHeader from './SectionHeader.astro';
+import ProjectCard from './ProjectCard.astro';
+import { pad2 } from '../data/sections';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const featured = projects.filter((p) => p.data.featured);
+const others = projects.filter((p) => !p.data.featured);
+
+const filters = [
+  { id: 'todos', label: 'Todos', count: projects.length },
+  { id: 'backend', label: 'Backend', count: projects.filter((p) => p.data.category === 'backend').length },
+  { id: 'dados', label: 'Dados', count: projects.filter((p) => p.data.category === 'dados').length },
+  { id: 'estudos', label: 'Estudos', count: projects.filter((p) => p.data.category === 'estudos').length },
+];
+---
+
+<section id="projetos" class="section border-t border-line" aria-labelledby="projetos-title">
+  <div class="container-site">
+    <SectionHeader id="projetos" meta={`Repositórios · ${pad2(projects.length)}`} />
+
+    <div class="mb-10 flex flex-wrap gap-x-1 gap-y-2" role="group" aria-label="Filtrar projetos por categoria" data-filters>
+      {
+        filters.map((f, i) => (
+          <button
+            type="button"
+            data-filter={f.id}
+            aria-pressed={i === 0 ? 'true' : 'false'}
+            class="filter-btn min-h-11 border border-transparent px-4 font-mono text-[0.75rem] tracking-[0.2em] text-text-3 uppercase transition-colors duration-200 hover:text-text-1"
+          >
+            {f.label} <span class="text-text-3">{pad2(f.count)}</span>
+          </button>
+        ))
+      }
+    </div>
+
+    <p class="sr-only" aria-live="polite" data-filter-status></p>
+
+    <div data-featured-wrap>
+      <h3 class="label mb-6">Destaques</h3>
+      <div class="grid gap-6 lg:grid-cols-2" data-stagger>
+        {featured.map((project, i) => <ProjectCard project={project} index={i + 1} total={featured.length} wide={i === 0} />)}
+      </div>
+    </div>
+
+    <div class="mt-20" data-others-wrap>
+      <h3 class="label mb-6">Outros repositórios</h3>
+      <ul class="border-t border-line" data-stagger>
+        {
+          others.map((project) => {
+            const p = project.data;
+            return (
+              <li data-category={p.category} class="project-row border-b border-line">
+                <a
+                  href={p.repo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="group grid gap-1 px-1 py-4 transition-colors duration-200 hover:bg-surface sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_minmax(0,12rem)_2rem] sm:items-baseline sm:gap-6 sm:px-3"
+                >
+                  <span class="font-medium text-text-1">{p.title}</span>
+                  <span class="text-small text-text-2">{p.description}</span>
+                  <span class="font-mono text-tag tracking-[0.08em] text-text-3 uppercase">
+                    {p.tech.length > 0 ? p.tech.join(' · ') : '—'}
+                  </span>
+                  <span
+                    class="hidden text-right font-mono text-text-3 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-accent sm:block"
+                    aria-hidden="true"
+                  >
+                    ↗
+                  </span>
+                  <span class="sr-only">(abre o repositório no GitHub em nova aba)</span>
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .filter-btn[aria-pressed='true'] {
+    color: var(--text-1);
+    border-color: var(--line-strong);
+  }
+</style>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const cards = document.querySelectorAll<HTMLElement>('.project-card');
+  const rows = document.querySelectorAll<HTMLElement>('.project-row');
+  const featuredWrap = document.querySelector<HTMLElement>('[data-featured-wrap]');
+  const othersWrap = document.querySelector<HTMLElement>('[data-others-wrap]');
+  const status = document.querySelector<HTMLElement>('[data-filter-status]');
+
+  const apply = (filter: string) => {
+    let visible = 0;
+    const toggle = (el: HTMLElement) => {
+      const show = filter === 'todos' || el.dataset.category === filter;
+      el.hidden = !show;
+      if (show) visible++;
+      return show;
+    };
+    const anyCard = [...cards].map(toggle).some(Boolean);
+    const anyRow = [...rows].map(toggle).some(Boolean);
+    if (featuredWrap) featuredWrap.hidden = !anyCard;
+    if (othersWrap) {
+      othersWrap.hidden = !anyRow;
+      othersWrap.classList.toggle('mt-20', anyCard);
+    }
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
+    if (status) status.textContent = `${visible} projetos exibidos`;
+  };
+
+  buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.filter ?? 'todos')));
+
+  // Links elsewhere on the page (e.g. Áreas) can preselect a category.
+  document.querySelectorAll<HTMLElement>('[data-filter-link]').forEach((a) =>
+    a.addEventListener('click', () => apply(a.dataset.filterLink ?? 'todos')),
+  );
+</script>

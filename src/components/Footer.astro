@@ -1,0 +1,118 @@
+---
+import Waves from './illustrations/Waves.astro';
+import WhatsAppLink from './WhatsAppLink.astro';
+import { profile } from '../data/profile';
+import { sections, pad2 } from '../data/sections';
+
+const year = new Date().getFullYear();
+const colTitle = 'label mb-4 block';
+const colLink = 'inline-flex min-h-11 items-center font-mono text-[0.75rem] tracking-[0.15em] text-text-2 uppercase transition-colors duration-200 hover:text-accent sm:min-h-8';
+---
+
+<footer class="relative border-t border-line pt-16">
+  <div class="text-text-1">
+    <Waves />
+  </div>
+
+  <div class="container-site">
+    <p class="display footer-name text-outline select-none" aria-hidden="true">{profile.shortName}</p>
+
+    <div class="mt-12 grid grid-cols-2 gap-10 border-t border-line pt-10 lg:grid-cols-4">
+      <nav aria-label="Rodapé">
+        <span class={colTitle}>Navegação</span>
+        <ul>
+          {
+            sections
+              .filter((s) => s.id !== 'inicio')
+              .map((s) => (
+                <li>
+                  <a href={`#${s.id}`} class={colLink}>
+                    <span class="mr-2 text-text-3">{pad2(s.index)}</span>
+                    {s.name}
+                  </a>
+                </li>
+              ))
+          }
+        </ul>
+      </nav>
+      <div>
+        <span class={colTitle}>Social</span>
+        <ul>
+          <li><a href={profile.links.github} target="_blank" rel="noopener noreferrer" class={colLink}>GitHub ↗</a></li>
+          <li><a href={profile.links.linkedin} target="_blank" rel="noopener noreferrer" class={colLink}>LinkedIn ↗</a></li>
+          <li><WhatsAppLink class={colLink} /></li>
+          <li><a href={`mailto:${profile.email}`} class={colLink}>E-mail ↗</a></li>
+        </ul>
+      </div>
+      <div>
+        <span class={colTitle}>Currículos</span>
+        <ul>
+          {
+            Object.values(profile.cv).map((cv) => (
+              <li>
+                <a href={cv.href} download class={colLink}>
+                  {cv.label} ↓
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div>
+        <span class={colTitle}>Local</span>
+        <p class="font-mono text-[0.75rem] leading-loose tracking-[0.15em] text-text-2 uppercase">
+          {profile.location.city}, {profile.location.region} — {profile.location.country}<br />
+          <time data-clock data-tz={profile.location.timeZone}>--:--</time><br />
+          <span class="text-text-3">{profile.coordinates}</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-12 flex flex-col gap-2 border-t border-line py-6 sm:flex-row sm:items-center sm:justify-between">
+      <p class="label">© {year} {profile.name}</p>
+      <p class="label">Feito com Astro</p>
+      <a href="#inicio" class="link-arrow self-start sm:self-auto">Voltar ao topo <span class="arrow" aria-hidden="true">↑</span></a>
+    </div>
+  </div>
+</footer>
+
+<div
+  class="pointer-events-none fixed right-[var(--gutter)] bottom-4 z-40 hidden items-center gap-3 font-mono text-[0.6875rem] tracking-[0.2em] text-text-3 sm:flex"
+  aria-hidden="true"
+>
+  <span class="relative block h-px w-16 bg-line"><span class="absolute inset-y-0 left-0 bg-paper" data-scroll-bar style="width:0%"></span></span>
+  <span data-scroll-pct>000%</span>
+</div>
+
+<style>
+  .footer-name {
+    font-size: min(14rem, calc((min(100vw, var(--container)) - 2 * var(--gutter)) / 5.9));
+    line-height: 0.85;
+    white-space: nowrap;
+    letter-spacing: -0.01em;
+  }
+</style>
+
+<script>
+  const pct = document.querySelector<HTMLElement>('[data-scroll-pct]');
+  const bar = document.querySelector<HTMLElement>('[data-scroll-bar]');
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const p = max > 0 ? Math.min(100, Math.max(0, Math.round((window.scrollY / max) * 100))) : 0;
+    if (pct) pct.textContent = `${String(p).padStart(3, '0')}%`;
+    if (bar) bar.style.width = `${p}%`;
+  };
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    },
+    { passive: true },
+  );
+  requestAnimationFrame(update);
+</script>

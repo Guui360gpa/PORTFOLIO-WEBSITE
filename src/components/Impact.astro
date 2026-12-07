@@ -1,0 +1,26 @@
+---
+import { getImpact } from '../data/impact';
+import { pad2 } from '../data/sections';
+
+const items = await getImpact();
+---
+
+<section class="border-t border-line bg-stage py-16 sm:py-24" aria-labelledby="impacto-title">
+  <div class="container-site">
+    <h2 id="impacto-title" class="label mb-8">Impacto · em números</h2>
+    <ul class="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3" data-stagger>
+      {
+        items.map((item, i) => (
+          <li class="flex flex-col gap-3 bg-stage p-6 sm:p-8">
+            <span class="label">{pad2(i + 1)}</span>
+            <p class="flex items-baseline gap-3">
+              <span class="display text-[clamp(3rem,6vw,4.5rem)] leading-none">{item.value}</span>
+              <span class="font-mono text-[0.75rem] tracking-[0.2em] text-text-1 uppercase">{item.unit}</span>
+            </p>
+            <p class="text-small text-text-3">{item.description}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,23 @@
+---
+// Subtle footer art: slow interfering sine lines.
+import { r2 } from '../../lib/random';
+
+const W = 1200;
+const H = 160;
+const lines = Array.from({ length: 14 }, (_, k) => {
+  const pts: string[] = [];
+  for (let i = 0; i <= 120; i++) {
+    const x = (i / 120) * W;
+    const y =
+      H / 2 +
+      Math.sin(i / 9 + k * 0.35) * (18 + k * 1.5) +
+      Math.sin(i / 23 - k * 0.2) * 22;
+    pts.push(`${r2(x)},${r2(y)}`);
+  }
+  return { d: `M${pts.join('L')}`, o: r2(0.05 + (k / 14) * 0.2) };
+});
+---
+
+<svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" class="h-24 w-full sm:h-40" aria-hidden="true" focusable="false">
+  {lines.map((l) => <path d={l.d} fill="none" stroke="var(--paper)" stroke-width="0.6" stroke-opacity={l.o} vector-effect="non-scaling-stroke" />)}
+</svg>

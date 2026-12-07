@@ -1,0 +1,149 @@
+---
+import SectionHeader from './SectionHeader.astro';
+import WhatsAppLink from './WhatsAppLink.astro';
+import { profile } from '../data/profile';
+
+const formId = import.meta.env.PUBLIC_FORMSPREE_ID;
+const action = formId ? `https://formspree.io/f/${formId}` : undefined;
+
+const fields = [
+  { id: 'name', label: 'Nome', type: 'text', autocomplete: 'name' },
+  { id: 'email', label: 'E-mail', type: 'email', autocomplete: 'email' },
+] as const;
+---
+
+<section id="contato" class="section border-t border-line bg-stage" aria-labelledby="contato-title">
+  <div class="container-site">
+    <SectionHeader id="contato" meta={profile.status} />
+
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-6" data-stagger>
+      <div class="lg:col-span-6">
+        <p class="label">E-mail</p>
+        <a
+          href={`mailto:${profile.email}`}
+          class="group mt-3 inline-flex max-w-full items-baseline gap-3 text-[clamp(1.25rem,3.2vw,2.25rem)] tracking-[-0.02em] break-all text-text-1 underline decoration-line-strong decoration-1 underline-offset-8 transition-colors duration-200 hover:text-accent"
+        >
+          {profile.email}
+          <span class="inline-block transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">↗</span>
+        </a>
+
+        <div class="mt-8 flex flex-wrap gap-x-8 gap-y-2">
+          <a href={profile.links.github} target="_blank" rel="noopener noreferrer" class="link-arrow">
+            GitHub <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+          <a href={profile.links.linkedin} target="_blank" rel="noopener noreferrer" class="link-arrow">
+            LinkedIn <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+          <WhatsAppLink class="link-arrow" />
+        </div>
+
+        <p class="label mt-6">
+          WhatsApp · <WhatsAppLink variant="number" class="text-text-1 hover:text-accent" />
+          <noscript>disponível com JavaScript ativo; use o e-mail ou o formulário.</noscript>
+        </p>
+
+        <div class="mt-14">
+          <p class="label">Currículos</p>
+          <div class="mt-4 flex flex-wrap gap-3">
+            {
+              Object.values(profile.cv).map((cv, i) => (
+                <a href={cv.href} download class:list={['btn', i === 0 ? 'btn-primary' : 'btn-secondary']}>
+                  CV {cv.label} <span aria-hidden="true">↓</span>
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+
+      <form
+        class="border border-line bg-ink p-6 sm:p-8 lg:col-span-6"
+        method="POST"
+        action={action}
+        data-contact-form
+        aria-describedby="form-status"
+      >
+        {
+          fields.map((f, i) => (
+            <div class="mb-8">
+              <label for={`f-${f.id}`} class="label block">
+                {String(i + 1).padStart(2, '0')} {f.label}
+              </label>
+              <input
+                id={`f-${f.id}`}
+                name={f.id}
+                type={f.type}
+                autocomplete={f.autocomplete}
+                required
+                class="field mt-2 w-full"
+              />
+            </div>
+          ))
+        }
+        <div class="mb-8">
+          <label for="f-message" class="label block">03 Mensagem</label>
+          <textarea id="f-message" name="message" rows="5" required class="field mt-2 w-full resize-y"></textarea>
+        </div>
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+
+        <button type="submit" class="btn btn-primary w-full sm:w-auto" disabled={!action}>
+          Enviar mensagem <span aria-hidden="true">→</span>
+        </button>
+        <p id="form-status" class="mt-4 min-h-6 text-small text-text-3" role="status" data-form-status>
+          {!action && 'Formulário temporariamente indisponível. Escreva direto para o e-mail ao lado.'}
+        </p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<style>
+  .field {
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 0.5rem 0;
+    min-height: 44px;
+    color: var(--text-1);
+    font-size: 1rem;
+    transition: border-color 0.2s var(--ease);
+  }
+  .field:focus {
+    outline: none;
+    border-bottom-color: var(--accent);
+  }
+  .field:focus-visible {
+    outline: none;
+  }
+  button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  const status = document.querySelector<HTMLElement>('[data-form-status]');
+
+  form?.addEventListener('submit', async (e) => {
+    if (!form.action) return;
+    e.preventDefault();
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (button) button.disabled = true;
+    if (status) status.textContent = 'Enviando…';
+    try {
+      const res = await fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { Accept: 'application/json' },
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      form.reset();
+      if (status) status.textContent = 'Mensagem enviada. Obrigado! Respondo em breve.';
+    } catch {
+      if (status) status.textContent = 'Não foi possível enviar agora. Tente de novo ou use o e-mail.';
+    } finally {
+      if (button) button.disabled = false;
+    }
+  });
+</script>

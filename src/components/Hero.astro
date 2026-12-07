@@ -1,0 +1,418 @@
+---
+import { profile } from '../data/profile';
+
+const { hero } = profile;
+const place = `${profile.location.city}, ${profile.location.region}`;
+---
+
+<section id="inicio" class="relative overflow-hidden" aria-labelledby="hero-title">
+  <!-- Generative backdrop: request streams converging into a core -->
+  <div class="hero-canvas pointer-events-none absolute inset-0" aria-hidden="true">
+    <canvas data-hero-canvas class="block h-full w-full"></canvas>
+  </div>
+
+  <div class="container-site relative flex min-h-dvh flex-col pt-28 pb-8 sm:pt-32">
+    <p class="label flex items-center gap-3" data-decode>
+      <span class="status-dot" aria-hidden="true"></span>
+      {hero.availability} · {place}
+    </p>
+
+    <p class="display hero-headline mt-6 max-w-[14ch]">
+      {hero.headline.map((line) => <span class="block">{line} </span>)}
+    </p>
+
+    <p class="mt-6 max-w-[42ch] text-body text-text-2">
+      {profile.impact}<span class="cursor-blink" aria-hidden="true">▍</span>
+    </p>
+
+    <div class="mt-8 flex flex-wrap items-center gap-3">
+      <a href="#projetos" class="btn btn-primary">Ver projetos <span aria-hidden="true">→</span></a>
+
+      <details class="cv-menu relative" data-cv-menu>
+        <summary class="btn btn-secondary list-none">Baixar CV <span aria-hidden="true">↓</span></summary>
+        <ul class="absolute top-full right-0 z-10 mt-2 min-w-full sm:right-auto sm:left-0 border border-line-strong bg-ink">
+          {
+            Object.values(profile.cv).map((cv) => (
+              <li class="border-b border-line last:border-b-0">
+                <a
+                  href={cv.href}
+                  download
+                  class="flex min-h-11 items-center justify-between gap-6 px-5 py-3 font-mono text-[0.75rem] tracking-[0.15em] whitespace-nowrap text-text-1 uppercase transition-colors duration-200 hover:bg-surface hover:text-accent"
+                >
+                  {cv.label} <span aria-hidden="true">↓ PDF</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </details>
+
+      <a href="#contato" class="link-arrow ml-2">Contato <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+
+    <h1 id="hero-title" class="display hero-name mt-auto pt-12 whitespace-nowrap">
+      <span aria-hidden="true">{profile.shortName}</span><span class="sr-only">{profile.name} — {profile.title}</span>
+    </h1>
+
+    <div class="mt-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t border-line pt-4">
+      <p class="label">{profile.tagline.join(' • ')}</p>
+      <p class="label hidden sm:block" aria-hidden="true">{profile.coordinates}</p>
+    </div>
+  </div>
+</section>
+
+<!-- Three-verb strip; the middle word is outlined (decorative stroke, real text kept) -->
+<div class="hero-strip border-y border-line">
+  <p class="container-site flex items-center justify-between gap-4 py-6 sm:py-10">
+    {
+      hero.verbs.map((verb, i) => (
+        <>
+          {i > 0 && (
+            <span class="hero-verb-dot text-text-3" aria-hidden="true">
+              ·
+            </span>
+          )}
+          <span class:list={['display hero-verb', { 'text-outline': i === 1 }]}>{verb}</span>
+        </>
+      ))
+    }
+  </p>
+</div>
+
+<style>
+  .hero-canvas {
+    -webkit-mask-image: radial-gradient(ellipse 75% 70% at 70% 40%, #000 45%, transparent 100%);
+    mask-image: radial-gradient(ellipse 75% 70% at 70% 40%, #000 45%, transparent 100%);
+  }
+  @media (max-width: 639px) {
+    .hero-canvas {
+      opacity: 0.65;
+      -webkit-mask-image: radial-gradient(ellipse 90% 45% at 80% 17%, #000 40%, transparent 100%);
+      mask-image: radial-gradient(ellipse 90% 45% at 80% 17%, #000 40%, transparent 100%);
+    }
+  }
+
+  .hero-headline {
+    font-size: clamp(2.25rem, 5vw, 4.25rem);
+    line-height: 0.92;
+    font-weight: 700;
+  }
+
+  /* Content width of the container: the name and the strip fill it edge to edge */
+  section,
+  .hero-strip {
+    --content-w: calc(min(100vw, var(--container)) - 2 * var(--gutter));
+  }
+  .hero-name {
+    /* display-xl, fitted to one line ("GUILHERME PAIVA" ≈ 5.85em wide) */
+    font-size: min(14rem, calc(var(--content-w) / 5.9));
+    line-height: 0.85;
+    letter-spacing: -0.01em;
+  }
+  .hero-verb {
+    font-size: calc(var(--content-w) / 11.5);
+    line-height: 0.9;
+  }
+  .hero-verb-dot {
+    font-family: var(--font-display);
+    font-size: calc(var(--content-w) / 24);
+  }
+
+  .cv-menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .cv-menu[open] summary {
+    border-color: var(--paper);
+  }
+</style>
+
+<script>
+  // ---------- CV dropdown: close on outside click / Escape ----------
+  const cvMenu = document.querySelector<HTMLDetailsElement>('[data-cv-menu]');
+  document.addEventListener('click', (e) => {
+    if (cvMenu?.open && !cvMenu.contains(e.target as Node)) cvMenu.open = false;
+  });
+  cvMenu?.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && cvMenu.open) {
+      cvMenu.open = false;
+      cvMenu.querySelector('summary')?.focus();
+    }
+  });
+
+  // ---------- Hero canvas ----------
+  interface Particle {
+    a: number; // angle on the orbit
+    r: number; // distance to the core
+    w: number; // angular speed
+    v: number; // inward drift
+    z: number; // vertical offset (stream thickness)
+    alpha: number;
+  }
+
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-hero-canvas]');
+  const ctx = canvas?.getContext('2d');
+
+  if (canvas && ctx) {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const TILT = 0.36; // ellipse ratio of the orbits
+    const ROT = -0.3; // orbit plane rotation (rad)
+    const FRAME_MS = 1000 / 30; // ~30fps cap
+    const cos = Math.cos(ROT);
+    const sin = Math.sin(ROT);
+
+    let w = 0;
+    let h = 0;
+    let cx = 0;
+    let cy = 0;
+    let core = 0;
+    let maxR = 0;
+    let particles: Particle[] = [];
+    let mouseX = 0;
+    let mouseY = 0;
+    let offX = 0;
+    let offY = 0;
+    let time = 0;
+    let visible = true;
+    let raf = 0;
+    let last = 0;
+
+    const spawn = (p: Partial<Particle>, outer: boolean): Particle => {
+      const t = Math.random();
+      p.r = outer ? maxR * (0.75 + Math.random() * 0.25) : core * 1.1 + Math.pow(t, 1.7) * (maxR - core);
+      p.a = Math.random() * Math.PI * 2;
+      p.w = 0.03 * Math.pow(core / p.r, 0.9) * (0.7 + Math.random() * 0.6);
+      p.v = 0.12 + Math.random() * 0.3;
+      p.z = (Math.random() - 0.5) * core * 0.35 * (0.3 + p.r / maxR);
+      p.alpha = 0.25 + Math.random() * 0.75;
+      return p as Particle;
+    };
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = rect.width;
+      h = rect.height;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const mobile = w < 640;
+      cx = w * (mobile ? 0.8 : 0.72);
+      cy = h * (mobile ? 0.17 : 0.4);
+      core = Math.min(w, h) * (mobile ? 0.15 : 0.15);
+      maxR = Math.max(w, h) * (mobile ? 0.8 : 0.75);
+
+      const count = mobile ? 300 : Math.min(900, Math.round((w * h) / 1400));
+      particles = Array.from({ length: count }, () => spawn({}, false));
+
+      ctx.fillStyle = '#050505';
+      ctx.fillRect(0, 0, w, h);
+    };
+
+    const project = (p: Particle) => {
+      const x = Math.cos(p.a) * p.r;
+      const y = Math.sin(p.a) * p.r * TILT + p.z * (1 - core / p.r);
+      return [cx + offX + x * cos - y * sin, cy + offY + x * sin + y * cos] as const;
+    };
+
+    const drawCore = () => {
+      const x = cx + offX;
+      const y = cy + offY;
+
+      // Halo ring
+      const halo = ctx.createRadialGradient(x, y, core * 0.95, x, y, core * 1.6);
+      halo.addColorStop(0, 'rgba(242,242,238,0.035)');
+      halo.addColorStop(1, 'rgba(242,242,238,0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(x, y, core * 1.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Dark nucleus
+      ctx.fillStyle = '#050505';
+      ctx.beginPath();
+      ctx.arc(x, y, core, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Wireframe sphere
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(ROT);
+      ctx.beginPath();
+      ctx.arc(0, 0, core, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.lineWidth = 0.6;
+      ctx.strokeStyle = 'rgba(242,242,238,0.14)';
+      for (let k = 0; k < 8; k++) {
+        const phi = time * 0.15 + (k * Math.PI) / 8;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, Math.abs(Math.cos(phi)) * core, core, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      for (let j = -3; j <= 3; j++) {
+        const lat = (j / 4) * (Math.PI / 2);
+        const ry = Math.sin(lat) * core;
+        const rx = Math.cos(lat) * core;
+        ctx.beginPath();
+        ctx.ellipse(0, ry, rx, rx * 0.22, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Rim
+      ctx.strokeStyle = 'rgba(242,242,238,0.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(x, y, core, 0, Math.PI * 2);
+      ctx.stroke();
+    };
+
+    // Strokes are batched into a few opacity buckets: one stroke() per bucket
+    // instead of one per particle keeps each frame cheap on the main thread.
+    const BUCKETS = 6;
+    const buckets: number[][] = Array.from({ length: BUCKETS }, () => []);
+
+    const drawParticles = (front: boolean) => {
+      for (const b of buckets) b.length = 0;
+      for (const p of particles) {
+        const isFront = Math.sin(p.a) > 0;
+        if (isFront !== front) continue;
+        const [x0, y0] = project(p);
+        p.a += p.w;
+        p.r -= p.v * (1 + (core * 1.5) / p.r);
+        if (p.r < core * 1.02) {
+          spawn(p, true);
+          continue;
+        }
+        const [x1, y1] = project(p);
+        const near = Math.min(1, (core * 2.2) / p.r);
+        const alpha = (0.12 + near * 0.85) * p.alpha;
+        buckets[Math.min(BUCKETS - 1, Math.floor(alpha * BUCKETS))]?.push(x0, y0, x1, y1);
+      }
+      ctx.lineWidth = 1;
+      buckets.forEach((seg, i) => {
+        if (!seg.length) return;
+        ctx.strokeStyle = `rgba(242,242,238,${((i + 0.5) / BUCKETS).toFixed(3)})`;
+        ctx.beginPath();
+        for (let k = 0; k < seg.length; k += 4) {
+          ctx.moveTo(seg[k]!, seg[k + 1]!);
+          ctx.lineTo(seg[k + 2]!, seg[k + 3]!);
+        }
+        ctx.stroke();
+      });
+    };
+
+    const frame = () => {
+      // Fade the previous frame to leave long trails
+      ctx.fillStyle = 'rgba(5,5,5,0.16)';
+      ctx.fillRect(0, 0, w, h);
+
+      offX += (mouseX * w * 0.015 - offX) * 0.05;
+      offY += (mouseY * h * 0.015 - offY) * 0.05;
+      time += 1 / 30;
+
+      drawParticles(false);
+      drawCore();
+      drawParticles(true);
+    };
+
+    const loop = (t: number) => {
+      raf = requestAnimationFrame(loop);
+      if (t - last < FRAME_MS) return;
+      last = t;
+      frame();
+    };
+
+    // Static frame (reduced motion, and small screens per DESIGN.md §8): each
+    // particle is drawn once as an orbit arc, batched by opacity — one cheap pass.
+    const drawStatic = () => {
+      ctx.fillStyle = '#050505';
+      ctx.fillRect(0, 0, w, h);
+      const arcs = (front: boolean) => {
+        for (const b of buckets) b.length = 0;
+        for (const p of particles) {
+          if (Math.sin(p.a) > 0 !== front) continue;
+          const near = Math.min(1, (core * 2.2) / p.r);
+          const alpha = (0.12 + near * 0.85) * p.alpha;
+          const len = Math.min(1.2, 0.18 + (core / p.r) * 1.6);
+          const seg = buckets[Math.min(BUCKETS - 1, Math.floor(alpha * BUCKETS))];
+          if (!seg) continue;
+          const a0 = p.a;
+          let [px, py] = project(p);
+          for (let k = 1; k <= 8; k++) {
+            p.a = a0 + (len * k) / 8;
+            const [x, y] = project(p);
+            seg.push(px, py, x, y);
+            px = x;
+            py = y;
+          }
+          p.a = a0;
+        }
+        ctx.lineWidth = 0.8;
+        buckets.forEach((seg, i) => {
+          if (!seg.length) return;
+          ctx.strokeStyle = `rgba(242,242,238,${((i + 0.5) / BUCKETS).toFixed(3)})`;
+          ctx.beginPath();
+          for (let k = 0; k < seg.length; k += 4) {
+            ctx.moveTo(seg[k]!, seg[k + 1]!);
+            ctx.lineTo(seg[k + 2]!, seg[k + 3]!);
+          }
+          ctx.stroke();
+        });
+      };
+      arcs(false);
+      drawCore();
+      arcs(true);
+    };
+
+    const start = () => {
+      cancelAnimationFrame(raf);
+      if (reduceMotion.matches || w < 640) {
+        drawStatic();
+        return;
+      }
+      if (visible && !document.hidden) raf = requestAnimationFrame(loop);
+    };
+
+    // Start after the page has loaded and the main thread is idle, so the
+    // animation never competes with first paint / interactivity.
+    const boot = () => {
+      resize();
+      start();
+    };
+    const idle = () =>
+      typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback(boot, { timeout: 2000 }) : setTimeout(boot, 200);
+    if (document.readyState === 'complete') idle();
+    else window.addEventListener('load', idle, { once: true });
+
+    let resizeTimer = 0;
+    window.addEventListener('resize', () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        resize();
+        start();
+      }, 150);
+    });
+
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        mouseX = e.clientX / window.innerWidth - 0.5;
+        mouseY = e.clientY / window.innerHeight - 0.5;
+      },
+      { passive: true },
+    );
+
+    new IntersectionObserver(([entry]) => {
+      visible = entry?.isIntersecting ?? true;
+      if (visible) start();
+      else cancelAnimationFrame(raf);
+    }).observe(canvas);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) cancelAnimationFrame(raf);
+      else start();
+    });
+    reduceMotion.addEventListener('change', start);
+  }
+</script>

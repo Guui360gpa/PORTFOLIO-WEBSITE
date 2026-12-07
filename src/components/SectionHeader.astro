@@ -1,0 +1,22 @@
+---
+import { getSection, pad2, sectionTotal } from '../data/sections';
+
+interface Props {
+  id: string;
+  meta?: string;
+}
+
+const { id, meta } = Astro.props;
+const section = getSection(id);
+---
+
+<header class="mb-12 sm:mb-16">
+  <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+    <p class="label" data-decode>
+      <span class="text-text-2">{pad2(section.index)}</span> / {pad2(sectionTotal)}  ·  {section.name}
+    </p>
+    {meta && <p class="label">{meta}</p>}
+  </div>
+  <h2 id={`${id}-title`} class="display text-display-l mt-5" data-mask><span>{section.title}</span></h2>
+  <div class="mt-8 h-px bg-line" aria-hidden="true"></div>
+</header>

@@ -1,0 +1,42 @@
+---
+import { Icon } from 'astro-icon/components';
+import SectionHeader from './SectionHeader.astro';
+import { skillGroups, softSkills } from '../data/skills';
+import { pad2 } from '../data/sections';
+
+const total = skillGroups.reduce((n, g) => n + g.skills.length, 0);
+---
+
+<section id="competencias" class="section border-t border-line" aria-labelledby="competencias-title">
+  <div class="container-site">
+    <SectionHeader id="competencias" meta={`Stack · ${pad2(total)}`} />
+
+    <ul class="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3" data-stagger>
+      {
+        skillGroups.map((group) => (
+          <li class="flex flex-col bg-ink p-5 sm:p-6">
+            <h3 class="flex items-center justify-between font-mono text-[0.75rem] tracking-[0.2em] text-text-1 uppercase">
+              {group.name}
+              <span class="text-text-3">{pad2(group.skills.length)}</span>
+            </h3>
+            <ul class="mt-5 flex flex-wrap gap-2" aria-label={group.name}>
+              {group.skills.map((skill) => (
+                <li class="tag inline-flex items-center gap-1.5 text-text-2">
+                  {skill.icon && <Icon name={`simple-icons:${skill.icon}`} class="size-3 shrink-0 text-text-1" aria-hidden="true" />}
+                  {skill.name}
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="mt-10 flex flex-col gap-3 sm:flex-row sm:items-baseline sm:gap-8">
+      <h3 class="label shrink-0">Soft skills</h3>
+      <p class="text-text-2">
+        {softSkills.map((s, i) => (<>{i > 0 && <span class="px-2 text-text-3" aria-hidden="true">·</span>}{s}</>))}
+      </p>
+    </div>
+  </div>
+</section>
