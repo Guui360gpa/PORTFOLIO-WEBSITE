@@ -12,10 +12,26 @@ const place = `${profile.location.city}, ${profile.location.region}`;
   </div>
 
   <div class="container-site relative flex min-h-dvh flex-col pt-28 pb-8 sm:pt-32">
-    <p class="label flex items-center gap-3" data-decode>
-      <span class="status-dot" aria-hidden="true"></span>
-      {hero.availability} · {place}
-    </p>
+    <!-- From sm up the button is taken out of the flow (right edge of this row), so
+         it can never wrap or move the copy, e.g. while the web fonts swap in. -->
+    <div class="relative flex flex-col items-start sm:block">
+      <p class="label flex items-center gap-3 sm:pr-52" data-decode>
+        <span class="status-dot" aria-hidden="true"></span>
+        {hero.availability} · {place}
+      </p>
+
+      <!-- Pause control for the backdrop (WCAG 2.2.2). Kept invisible, but in the
+           layout, until the script runs, so it never shifts content. -->
+      <button
+        type="button"
+        class="motion-toggle label invisible sm:absolute sm:top-1/2 sm:right-0 sm:-translate-y-1/2"
+        data-motion-toggle
+      >
+        <svg class="icon-pause" viewBox="0 0 8 8" aria-hidden="true"><path d="M1 0h2v8H1zM5 0h2v8H5z" /></svg>
+        <svg class="icon-play" viewBox="0 0 8 8" aria-hidden="true"><path d="M1 0l7 4-7 4z" /></svg>
+        <span data-motion-label>Pausar animação</span>
+      </button>
+    </div>
 
     <p class="display hero-headline mt-6 max-w-[14ch]">
       {hero.headline.map((line) => <span class="block">{line} </span>)}
@@ -84,11 +100,29 @@ const place = `${profile.location.city}, ${profile.location.region}`;
     -webkit-mask-image: radial-gradient(ellipse 75% 70% at 70% 40%, #000 45%, transparent 100%);
     mask-image: radial-gradient(ellipse 75% 70% at 70% 40%, #000 45%, transparent 100%);
   }
+  /* Fades in once the loop is running (decorative, so it stays hidden without JS) */
+  [data-hero-canvas] {
+    opacity: 0;
+    transition: opacity 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  [data-hero-canvas]:global(.is-ready) {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-hero-canvas] {
+      transition: none;
+    }
+  }
   @media (max-width: 639px) {
     .hero-canvas {
+      /* Large-viewport height: the mobile address bar showing/hiding no longer
+         resizes (and clears) the canvas */
+      bottom: auto;
+      height: 100vh;
+      height: 100lvh;
       opacity: 0.65;
-      -webkit-mask-image: radial-gradient(ellipse 90% 45% at 80% 17%, #000 40%, transparent 100%);
-      mask-image: radial-gradient(ellipse 90% 45% at 80% 17%, #000 40%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 90% 45% at 85% 27%, #000 40%, transparent 100%);
+      mask-image: radial-gradient(ellipse 90% 45% at 85% 27%, #000 40%, transparent 100%);
     }
   }
 
@@ -118,6 +152,30 @@ const place = `${profile.location.city}, ${profile.location.region}`;
     font-size: calc(var(--content-w) / 24);
   }
 
+  .motion-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    cursor: pointer;
+    transition: color 0.2s var(--ease);
+  }
+  .motion-toggle:hover {
+    color: var(--accent);
+  }
+  .motion-toggle svg {
+    width: 0.5rem;
+    height: 0.5rem;
+    fill: currentColor;
+  }
+  .motion-toggle .icon-play,
+  .motion-toggle[data-paused] .icon-pause {
+    display: none;
+  }
+  .motion-toggle[data-paused] .icon-play {
+    display: block;
+  }
+
   .cv-menu summary::-webkit-details-marker {
     display: none;
   }
@@ -140,12 +198,15 @@ const place = `${profile.location.city}, ${profile.location.region}`;
   });
 
   // ---------- Hero canvas ----------
+  // Particle state lives in "core units" (radius and vertical offset divided by
+  // the core radius), so a resize only changes the geometry: the motion keeps
+  // going from where it was instead of being re-seeded.
   interface Particle {
-    a: number; // angle on the orbit
-    r: number; // distance to the core
-    w: number; // angular speed
-    v: number; // inward drift
-    z: number; // vertical offset (stream thickness)
+    a: number; // angle on the orbit (rad)
+    r: number; // distance to the core, in core units
+    w: number; // angular speed (rad per tick)
+    v: number; // inward drift (core units per tick)
+    z: number; // vertical offset (stream thickness), in core units
     alpha: number;
   }
 
@@ -153,65 +214,107 @@ const place = `${profile.location.city}, ${profile.location.region}`;
   const ctx = canvas?.getContext('2d');
 
   if (canvas && ctx) {
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const PAUSE_KEY = 'hero-motion-paused';
+    const readPaused = () => {
+      try {
+        return localStorage.getItem(PAUSE_KEY) === '1';
+      } catch {
+        return false;
+      }
+    };
     const TILT = 0.36; // ellipse ratio of the orbits
     const ROT = -0.3; // orbit plane rotation (rad)
-    const FRAME_MS = 1000 / 30; // ~30fps cap
+    // Speeds are tuned per "tick" of 1/30 s; the loop scales them by the real
+    // frame time, so the motion is the same at 30, 60 or 120 Hz.
+    const TICK = 30;
+    const MIN_FRAME_MS = 1000 / 60 - 2; // ≤ 60fps, with an even cadence on 120/144 Hz screens
+    const MAX_DT = 0.05; // clamp after long frames so nothing jumps
+    const BG = '#050505';
+    const MAX_PIXELS = 4_200_000; // backing-store budget (≈ 1440×900 at 1.8×)
+    const coarse = window.matchMedia('(pointer: coarse)');
     const cos = Math.cos(ROT);
     const sin = Math.sin(ROT);
 
     let w = 0;
     let h = 0;
+    let dpr = 1;
     let cx = 0;
     let cy = 0;
     let core = 0;
-    let maxR = 0;
+    let span = 1; // outer radius in core units
     let particles: Particle[] = [];
     let mouseX = 0;
     let mouseY = 0;
     let offX = 0;
     let offY = 0;
     let time = 0;
-    let visible = true;
+    let inView = true;
+    let booted = false;
+    let userPaused = readPaused();
     let raf = 0;
     let last = 0;
 
     const spawn = (p: Partial<Particle>, outer: boolean): Particle => {
       const t = Math.random();
-      p.r = outer ? maxR * (0.75 + Math.random() * 0.25) : core * 1.1 + Math.pow(t, 1.7) * (maxR - core);
+      p.r = outer ? span * (0.75 + Math.random() * 0.25) : 1.1 + Math.pow(t, 1.7) * (span - 1);
       p.a = Math.random() * Math.PI * 2;
-      p.w = 0.03 * Math.pow(core / p.r, 0.9) * (0.7 + Math.random() * 0.6);
-      p.v = 0.12 + Math.random() * 0.3;
-      p.z = (Math.random() - 0.5) * core * 0.35 * (0.3 + p.r / maxR);
+      p.w = 0.03 * Math.pow(1 / p.r, 0.9) * (0.7 + Math.random() * 0.6);
+      p.v = (0.12 + Math.random() * 0.3) / 135;
+      p.z = (Math.random() - 0.5) * 0.35 * (0.3 + p.r / span);
       p.alpha = 0.25 + Math.random() * 0.75;
       return p as Particle;
     };
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const mobile = rect.width < 640;
+      const portrait = !mobile && rect.height > rect.width;
+      const touch = coarse.matches;
+      // Lower backing resolution on phones/tablets (the trails are soft anyway)
+      // and a pixel budget for huge screens: the per-frame fade covers every pixel.
+      const budget = Math.sqrt(MAX_PIXELS / Math.max(1, rect.width * rect.height));
+      const nextDpr = Math.max(1, Math.min(window.devicePixelRatio || 1, mobile || touch ? 1.5 : 2, budget));
+      if (rect.width === w && rect.height === h && nextDpr === dpr && particles.length) return false;
+
       w = rect.width;
       h = rect.height;
+      dpr = nextDpr;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const mobile = w < 640;
-      cx = w * (mobile ? 0.8 : 0.72);
-      cy = h * (mobile ? 0.17 : 0.4);
-      core = Math.min(w, h) * (mobile ? 0.15 : 0.15);
-      maxR = Math.max(w, h) * (mobile ? 0.8 : 0.75);
+      // Planet placement per layout, always in the empty area right of the copy:
+      // phones → right of the headline, just below the availability label;
+      // portrait tablets → upper right, above the CTA row;
+      // landscape → right half, vertically centred on the copy.
+      if (mobile) {
+        core = Math.min(Math.max(w * 0.12, 40), 60);
+        cx = w - core * 1.25;
+        cy = 160 + core * 1.2; // below the availability label (fixed 112px top padding)
+      } else if (portrait) {
+        core = Math.min(w * 0.15, 200);
+        cx = w * 0.78;
+        cy = h * 0.27;
+      } else {
+        core = Math.min(Math.max(h * 0.15, 60), 260);
+        cx = w * 0.72;
+        cy = h * 0.4;
+      }
+      span = (Math.max(w, h) * (mobile ? 0.8 : 0.75)) / core;
 
-      const count = mobile ? 300 : Math.min(900, Math.round((w * h) / 1400));
-      particles = Array.from({ length: count }, () => spawn({}, false));
+      // Fewer streams on small/touch screens keeps phones at 60fps and cool.
+      const count = Math.round(Math.min(Math.max((w * h) / 1400, 140), mobile ? 220 : touch ? 450 : 900));
+      if (particles.length > count) particles.length = count;
+      while (particles.length < count) particles.push(spawn({}, false));
 
-      ctx.fillStyle = '#050505';
+      ctx.fillStyle = BG;
       ctx.fillRect(0, 0, w, h);
+      return true;
     };
 
-    const project = (p: Particle) => {
-      const x = Math.cos(p.a) * p.r;
-      const y = Math.sin(p.a) * p.r * TILT + p.z * (1 - core / p.r);
+    const project = (a: number, r: number, z: number) => {
+      const x = Math.cos(a) * r * core;
+      const y = Math.sin(a) * r * core * TILT + z * core * (1 - 1 / r);
       return [cx + offX + x * cos - y * sin, cy + offY + x * sin + y * cos] as const;
     };
 
@@ -229,12 +332,13 @@ const place = `${profile.location.city}, ${profile.location.region}`;
       ctx.fill();
 
       // Dark nucleus
-      ctx.fillStyle = '#050505';
+      ctx.fillStyle = BG;
       ctx.beginPath();
       ctx.arc(x, y, core, 0, Math.PI * 2);
       ctx.fill();
 
-      // Wireframe sphere
+      // Wireframe sphere (meridians turn with `time`; the pattern repeats every
+      // π/8 of phase, so the rotation has no seam)
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(ROT);
@@ -267,30 +371,15 @@ const place = `${profile.location.city}, ${profile.location.region}`;
       ctx.stroke();
     };
 
-    // Strokes are batched into a few opacity buckets: one stroke() per bucket
-    // instead of one per particle keeps each frame cheap on the main thread.
+    // Strokes are batched into a few opacity buckets (one set behind the core,
+    // one in front): one stroke() per bucket instead of one per particle.
     const BUCKETS = 6;
-    const buckets: number[][] = Array.from({ length: BUCKETS }, () => []);
+    const back: number[][] = Array.from({ length: BUCKETS }, () => []);
+    const front: number[][] = Array.from({ length: BUCKETS }, () => []);
 
-    const drawParticles = (front: boolean) => {
-      for (const b of buckets) b.length = 0;
-      for (const p of particles) {
-        const isFront = Math.sin(p.a) > 0;
-        if (isFront !== front) continue;
-        const [x0, y0] = project(p);
-        p.a += p.w;
-        p.r -= p.v * (1 + (core * 1.5) / p.r);
-        if (p.r < core * 1.02) {
-          spawn(p, true);
-          continue;
-        }
-        const [x1, y1] = project(p);
-        const near = Math.min(1, (core * 2.2) / p.r);
-        const alpha = (0.12 + near * 0.85) * p.alpha;
-        buckets[Math.min(BUCKETS - 1, Math.floor(alpha * BUCKETS))]?.push(x0, y0, x1, y1);
-      }
-      ctx.lineWidth = 1;
-      buckets.forEach((seg, i) => {
+    const strokeBuckets = (set: number[][], lineWidth: number) => {
+      ctx.lineWidth = lineWidth;
+      set.forEach((seg, i) => {
         if (!seg.length) return;
         ctx.strokeStyle = `rgba(242,242,238,${((i + 0.5) / BUCKETS).toFixed(3)})`;
         ctx.beginPath();
@@ -302,97 +391,141 @@ const place = `${profile.location.city}, ${profile.location.region}`;
       });
     };
 
-    const frame = () => {
-      // Fade the previous frame to leave long trails
-      ctx.fillStyle = 'rgba(5,5,5,0.16)';
+    const bucketFor = (p: Particle) => {
+      const near = Math.min(1, 2.2 / p.r);
+      const alpha = (0.12 + near * 0.85) * p.alpha;
+      return Math.min(BUCKETS - 1, Math.floor(alpha * BUCKETS));
+    };
+
+    // One animation step. `k` = elapsed ticks (dt * TICK), so speeds and trail
+    // length are frame-rate independent.
+    const frame = (dt: number) => {
+      const k = dt * TICK;
+
+      // Fade the previous frame to leave long trails (same decay per second at any FPS)
+      ctx.fillStyle = `rgba(5,5,5,${(1 - Math.pow(0.84, k)).toFixed(4)})`;
       ctx.fillRect(0, 0, w, h);
 
-      offX += (mouseX * w * 0.015 - offX) * 0.05;
-      offY += (mouseY * h * 0.015 - offY) * 0.05;
-      time += 1 / 30;
+      const ease = 1 - Math.pow(0.95, k);
+      offX += (mouseX * w * 0.015 - offX) * ease;
+      offY += (mouseY * h * 0.015 - offY) * ease;
+      time += dt;
 
-      drawParticles(false);
+      for (const b of back) b.length = 0;
+      for (const b of front) b.length = 0;
+      for (const p of particles) {
+        const set = Math.sin(p.a) > 0 ? front : back;
+        const [x0, y0] = project(p.a, p.r, p.z);
+        p.a = (p.a + p.w * k) % (Math.PI * 2);
+        p.r -= p.v * (1 + 1.5 / p.r) * k;
+        if (p.r < 1.02) {
+          spawn(p, true);
+          continue;
+        }
+        const [x1, y1] = project(p.a, p.r, p.z);
+        set[bucketFor(p)]!.push(x0, y0, x1, y1);
+      }
+
+      strokeBuckets(back, 1);
       drawCore();
-      drawParticles(true);
+      strokeBuckets(front, 1);
+    };
+
+    // Poster frame: each particle drawn as a whole orbit arc (a calm disc),
+    // batched by opacity. Shown when the animation starts paused, and repainted
+    // after a resize while paused (resizing clears the canvas).
+    const drawDisc = () => {
+      ctx.fillStyle = BG;
+      ctx.fillRect(0, 0, w, h);
+      for (const b of back) b.length = 0;
+      for (const b of front) b.length = 0;
+      for (const p of particles) {
+        const seg = (Math.sin(p.a) > 0 ? front : back)[bucketFor(p)]!;
+        const len = Math.min(1.2, 0.18 + 1.6 / p.r);
+        let [px, py] = project(p.a, p.r, p.z);
+        for (let s = 1; s <= 8; s++) {
+          const [x, y] = project(p.a + (len * s) / 8, p.r, p.z);
+          seg.push(px, py, x, y);
+          px = x;
+          py = y;
+        }
+      }
+      strokeBuckets(back, 0.8);
+      drawCore();
+      strokeBuckets(front, 0.8);
     };
 
     const loop = (t: number) => {
       raf = requestAnimationFrame(loop);
-      if (t - last < FRAME_MS) return;
+      if (last && t - last < MIN_FRAME_MS) return;
+      const dt = last ? Math.min((t - last) / 1000, MAX_DT) : 1 / 60;
       last = t;
-      frame();
+      frame(dt);
     };
 
-    // Static frame (reduced motion, and small screens per DESIGN.md §8): each
-    // particle is drawn once as an orbit arc, batched by opacity — one cheap pass.
-    const drawStatic = () => {
-      ctx.fillStyle = '#050505';
-      ctx.fillRect(0, 0, w, h);
-      const arcs = (front: boolean) => {
-        for (const b of buckets) b.length = 0;
-        for (const p of particles) {
-          if (Math.sin(p.a) > 0 !== front) continue;
-          const near = Math.min(1, (core * 2.2) / p.r);
-          const alpha = (0.12 + near * 0.85) * p.alpha;
-          const len = Math.min(1.2, 0.18 + (core / p.r) * 1.6);
-          const seg = buckets[Math.min(BUCKETS - 1, Math.floor(alpha * BUCKETS))];
-          if (!seg) continue;
-          const a0 = p.a;
-          let [px, py] = project(p);
-          for (let k = 1; k <= 8; k++) {
-            p.a = a0 + (len * k) / 8;
-            const [x, y] = project(p);
-            seg.push(px, py, x, y);
-            px = x;
-            py = y;
-          }
-          p.a = a0;
-        }
-        ctx.lineWidth = 0.8;
-        buckets.forEach((seg, i) => {
-          if (!seg.length) return;
-          ctx.strokeStyle = `rgba(242,242,238,${((i + 0.5) / BUCKETS).toFixed(3)})`;
-          ctx.beginPath();
-          for (let k = 0; k < seg.length; k += 4) {
-            ctx.moveTo(seg[k]!, seg[k + 1]!);
-            ctx.lineTo(seg[k + 2]!, seg[k + 3]!);
-          }
-          ctx.stroke();
-        });
-      };
-      arcs(false);
-      drawCore();
-      arcs(true);
-    };
-
-    const start = () => {
+    const pause = () => {
       cancelAnimationFrame(raf);
-      if (reduceMotion.matches || w < 640) {
-        drawStatic();
-        return;
-      }
-      if (visible && !document.hidden) raf = requestAnimationFrame(loop);
+      raf = 0;
     };
+
+    // (Re)start without resetting state: the simulation resumes where it paused.
+    const run = () => {
+      if (!booted || userPaused || !inView || document.hidden || raf) return;
+      last = 0;
+      raf = requestAnimationFrame(loop);
+    };
+
+    // ---------- Pause control (WCAG 2.2.2), remembered across visits ----------
+    // The full animation plays for everyone, including visitors whose OS asks
+    // for reduced motion (Guilherme's decision); this button is how anyone stops it.
+    const toggle = document.querySelector<HTMLButtonElement>('[data-motion-toggle]');
+    const toggleLabel = toggle?.querySelector<HTMLElement>('[data-motion-label]');
+    const setToggle = () => {
+      if (!toggle || !toggleLabel) return;
+      toggle.toggleAttribute('data-paused', userPaused);
+      toggleLabel.textContent = userPaused ? 'Retomar animação' : 'Pausar animação';
+    };
+    setToggle();
+    toggle?.classList.remove('invisible');
+    toggle?.addEventListener('click', () => {
+      userPaused = !userPaused;
+      try {
+        if (userPaused) localStorage.setItem(PAUSE_KEY, '1');
+        else localStorage.removeItem(PAUSE_KEY);
+      } catch {
+        /* storage blocked: the choice just lasts for this visit */
+      }
+      setToggle();
+      if (userPaused) pause();
+      else run();
+    });
 
     // Start after the page has loaded and the main thread is idle, so the
-    // animation never competes with first paint / interactivity.
+    // animation never competes with first paint / interactivity. The canvas
+    // fades in, so the first frames (trails still building up) never show.
     const boot = () => {
+      booted = true;
       resize();
-      start();
+      if (userPaused) drawDisc();
+      run();
+      requestAnimationFrame(() => canvas.classList.add('is-ready'));
     };
     const idle = () =>
-      typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback(boot, { timeout: 2000 }) : setTimeout(boot, 200);
+      typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback(boot, { timeout: 800 }) : setTimeout(boot, 200);
     if (document.readyState === 'complete') idle();
     else window.addEventListener('load', idle, { once: true });
 
+    // Resize keeps the particles (only the geometry changes); on phones the
+    // canvas has a fixed 100lvh height, so the address bar showing/hiding
+    // never triggers this. If the loop is stopped, repaint the poster frame.
     let resizeTimer = 0;
-    window.addEventListener('resize', () => {
+    new ResizeObserver(() => {
+      if (!booted) return;
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(() => {
-        resize();
-        start();
+        if (resize() && !raf) drawDisc();
       }, 150);
-    });
+    }).observe(canvas);
 
     window.addEventListener(
       'pointermove',
@@ -404,15 +537,14 @@ const place = `${profile.location.city}, ${profile.location.region}`;
     );
 
     new IntersectionObserver(([entry]) => {
-      visible = entry?.isIntersecting ?? true;
-      if (visible) start();
-      else cancelAnimationFrame(raf);
+      inView = entry?.isIntersecting ?? true;
+      if (inView) run();
+      else pause();
     }).observe(canvas);
 
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) cancelAnimationFrame(raf);
-      else start();
+      if (document.hidden) pause();
+      else run();
     });
-    reduceMotion.addEventListener('change', start);
   }
 </script>

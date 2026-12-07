@@ -122,7 +122,7 @@ npm run check      # astro check (tipos)
 
 - **Responsivo** (mobile first): recrutadores abrem no celular.
 - **Lighthouse ≥ 95** em Performance, Acessibilidade, Boas práticas e SEO.
-- **Acessibilidade:** HTML semântico, navegação por teclado, foco visível, `prefers-reduced-motion` respeitado e contraste AA.
+- **Acessibilidade:** HTML semântico, navegação por teclado, foco visível, `prefers-reduced-motion` respeitado (exceção: o canvas do hero anima para todos, com botão de pausar; ver `DESIGN.md`) e contraste AA.
 - **SEO:** `<title>` e `meta description` próprios, Open Graph e Twitter Card (`og-image.png`), `sitemap` (`@astrojs/sitemap`), `robots.txt`, `lang="pt-BR"` e JSON-LD `Person`.
 - **Performance:** fontes com `font-display: swap`, imagens lazy e JS mínimo.
 - **Sem dependências desnecessárias**: justifique qualquer pacote novo.

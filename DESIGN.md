@@ -105,7 +105,7 @@ FROM CODE TO DATA                          ← display-l
 - **Nome em `display-xl`** ocupando a largura: `GUILHERME PAIVA`.
 - Faixa com três palavras em display grande separadas: `MODELAR · INTEGRAR · ENTREGAR`. A do meio fica em contorno (`-webkit-text-stroke: 1px var(--line-strong); color: transparent`).
 - Subtítulo mono: `JAVA • SPRING BOOT • REST APIS • POSTGRESQL`.
-- Visual à direita/fundo: **campo de partículas/linhas monocromáticas** em `<canvas>` (inspiração SLX), algo que lembre fluxo de dados/requisições convergindo para um núcleo. Leve, pausado fora da viewport e estático com `prefers-reduced-motion`.
+- Visual à direita/fundo: **campo de partículas/linhas monocromáticas** em `<canvas>` (inspiração SLX), algo que lembre fluxo de dados/requisições convergindo para um núcleo. Leve e pausado fora da viewport. Anima para todos, inclusive com `prefers-reduced-motion` (decisão do Guilherme), e tem um botão mono `❚❚ PAUSAR ANIMAÇÃO` / `▶ RETOMAR ANIMAÇÃO` à direita do label superior (no mobile, abaixo dele). A escolha fica salva no navegador; pausado desde o início, mostra um quadro estático em forma de disco.
 - CTAs: botões mono `VER PROJETOS →` (primário) e `BAIXAR CV ↓` (secundário).
 
 ### Card "ficha técnica" (estilo terminal, ao lado do Sobre)
@@ -181,15 +181,15 @@ Grade de 3×2 com numeração mono `01`–`06` e um número/destaque grande em d
 - Easing padrão `cubic-bezier(.2, .7, .2, 1)`. Duração `.2s` para hover e `.6–.8s` para entradas.
 - **Entrada de seções:** fade + translateY(16px), via `IntersectionObserver`, com stagger de 60ms entre itens.
 - **Títulos display:** revelação por máscara (linha sobe de dentro de `overflow: hidden`).
-- **Hero canvas:** partículas com movimento lento e contínuo, reagindo levemente ao mouse. FPS limitado e pausa fora da tela.
+- **Hero canvas:** partículas com movimento lento e contínuo (loop por delta time, ≤ 60fps, velocidade igual em qualquer taxa de atualização), reagindo levemente ao mouse. Pausa fora da tela e retoma de onde parou; resize não reinicia a simulação.
 - **Texto "decodificando":** labels mono podem "embaralhar" caracteres antes de assentar (uma vez, no load).
-- `prefers-reduced-motion: reduce` desliga tudo o que for de movimento, deixando só o estado final.
+- `prefers-reduced-motion: reduce` desliga tudo o que for de movimento, deixando só o estado final. Única exceção: o canvas do hero continua animado (decisão do Guilherme), com o botão de pausar como controle (WCAG 2.2.2).
 
 ## 8. Responsividade
 
 | Breakpoint | Ajustes |
 |---|---|
-| `< 640px` | 1 coluna. `display-xl` ~16vw. Grids 2 colunas viram 1. Canvas do hero vira um quadro estático (sem loop). Moldura removida. |
+| `< 640px` | 1 coluna. `display-xl` ~16vw. Grids 2 colunas viram 1. Canvas do hero continua animado, com menos partículas e resolução menor (DPR ≤ 1,5); o planeta fica à direita do título, abaixo do rótulo. Moldura removida. |
 | `< 768px` | Nav vira `MENU` (os 4 links não cabem entre 640 e 768px). |
 | `640–1024px` | Grids de 2 colunas. Ilustrações acima do texto. |
 | `> 1024px` | Layout completo com alternância esquerda/direita e ficha técnica ao lado do Sobre. |
