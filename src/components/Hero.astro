@@ -3,6 +3,10 @@ import { profile } from '../data/profile';
 
 const { hero } = profile;
 const place = `${profile.location.city}, ${profile.location.region}`;
+
+// Both areas, same weight: backend stack then data stack, repeated for the marquee.
+const skills = [...profile.tagline, ...profile.dataTagline];
+const marquee = [0, 1, 2, 3].flatMap((set) => skills.map((name) => ({ name, copy: set > 0 })));
 ---
 
 <section id="inicio" class="relative overflow-hidden" aria-labelledby="hero-title">
@@ -70,9 +74,15 @@ const place = `${profile.location.city}, ${profile.location.region}`;
       <span aria-hidden="true">{profile.shortName}</span><span class="sr-only">{profile.name} — {profile.title} · {profile.dataTitle}</span>
     </h1>
 
-    <div class="mt-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t border-line pt-4">
-      <p class="label">{profile.tagline.join(' • ')}</p>
-      <p class="label">{profile.dataTagline.join(' • ')}</p>
+    <!-- Skills marquee: the list is rendered 4×; the track scrolls by exactly half
+         (2 sets), so the loop has no seam. Only the first set is exposed to
+         assistive tech; with reduced motion the copies are hidden and it wraps. -->
+    <div class="mt-6 border-t border-line pt-4">
+      <div class="skills-marquee">
+        <ul class="skills-track label" aria-label="Principais tecnologias">
+          {marquee.map(({ name, copy }) => <li aria-hidden={copy ? 'true' : undefined}>{name}</li>)}
+        </ul>
+      </div>
     </div>
   </div>
 </section>
@@ -174,6 +184,61 @@ const place = `${profile.location.city}, ${profile.location.region}`;
   }
   .motion-toggle[data-paused] .icon-play {
     display: block;
+  }
+
+  /* ---------- Skills marquee ---------- */
+  .skills-marquee {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  }
+  .skills-track {
+    display: flex;
+    width: max-content;
+    animation: skills-marquee 55s linear infinite;
+    will-change: transform;
+  }
+  /* Spacing is a trailing margin on every item (not flex gap), so the track is
+     exactly 2 × one copy and translating by -50% lands on an identical frame. */
+  .skills-track li {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-inline-end: 1.5rem;
+    white-space: nowrap;
+  }
+  .skills-track li::after {
+    content: '✦';
+    content: '✦' / '';
+    color: var(--accent);
+    letter-spacing: 0;
+  }
+  .skills-marquee:hover .skills-track,
+  section[data-motion-paused] .skills-track {
+    animation-play-state: paused;
+  }
+  @keyframes skills-marquee {
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skills-marquee {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+    .skills-track {
+      width: auto;
+      flex-wrap: wrap;
+      row-gap: 0.5rem;
+      animation: none;
+    }
+    .skills-track li[aria-hidden] {
+      display: none;
+    }
+    .skills-track li:has(+ li[aria-hidden])::after {
+      content: none;
+    }
   }
 
   .cv-menu summary::-webkit-details-marker {
@@ -483,6 +548,8 @@ const place = `${profile.location.city}, ${profile.location.region}`;
     const setToggle = () => {
       if (!toggle || !toggleLabel) return;
       toggle.toggleAttribute('data-paused', userPaused);
+      // Also pauses the skills marquee (CSS), so it can be stopped without a mouse.
+      canvas.closest('section')?.toggleAttribute('data-motion-paused', userPaused);
       toggleLabel.textContent = userPaused ? 'Retomar animação' : 'Pausar animação';
     };
     setToggle();

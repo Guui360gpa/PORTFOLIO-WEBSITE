@@ -104,7 +104,7 @@ FROM CODE TO DATA                          ← display-l
 - Bloco de 3 linhas em display médio à esquerda: `CONSTRUINDO / APIS QUE / SUSTENTAM DADOS`.
 - **Nome em `display-xl`** ocupando a largura: `GUILHERME PAIVA`.
 - Faixa com três palavras em display grande separadas: `MODELAR · INTEGRAR · ENTREGAR`. A do meio fica em contorno (`-webkit-text-stroke: 1px var(--line-strong); color: transparent`).
-- Subtítulo mono: `JAVA • SPRING BOOT • REST APIS • POSTGRESQL`.
+- Faixa de habilidades logo abaixo do nome: marquee mono infinito da direita para a esquerda (`JAVA ✦ SPRING BOOT ✦ REST APIS ✦ POSTGRESQL ✦ SQL ✦ PYTHON ✦ EXCEL ✦ POWER BI`), com `✦` em `--accent`, fade nas bordas laterais e pausa no hover e pelo botão de pausar do hero. Com `prefers-reduced-motion`, fica parada e quebra em linhas.
 - Visual à direita/fundo: **campo de partículas/linhas monocromáticas** em `<canvas>` (inspiração SLX), algo que lembre fluxo de dados/requisições convergindo para um núcleo. Leve e pausado fora da viewport. Anima para todos, inclusive com `prefers-reduced-motion` (decisão do Guilherme), e tem um botão mono `❚❚ PAUSAR ANIMAÇÃO` / `▶ RETOMAR ANIMAÇÃO` à direita do label superior (no mobile, abaixo dele). A escolha fica salva no navegador; pausado desde o início, mostra um quadro estático em forma de disco.
 - CTAs: botões mono `VER PROJETOS →` (primário) e `BAIXAR CV ↓` (secundário).
 
