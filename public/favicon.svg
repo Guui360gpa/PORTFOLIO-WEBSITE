@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" fill="#050505"/>
+  <rect x="2.5" y="2.5" width="59" height="59" fill="none" stroke="#f2f2ee" stroke-opacity=".28"/>
+  <text x="32" y="44" text-anchor="middle" font-family="'Big Shoulders Display', 'Arial Narrow', sans-serif" font-weight="800" font-size="34" letter-spacing="-0.5" fill="#f2f2ee">GP</text>
+  <circle cx="52" cy="12" r="3" fill="#a2c8b1"/>
+</svg>
