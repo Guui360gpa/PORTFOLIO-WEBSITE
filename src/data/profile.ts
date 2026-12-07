@@ -68,9 +68,9 @@ export const profile = {
     'Tenho experiência prática em projetos acadêmicos e pessoais: APIs RESTful, autenticação e autorização com Spring Security e JWT, persistência com Spring Data JPA/Hibernate, consumo de APIs externas, conteinerização com Docker e boas práticas como POO, SOLID e Design Patterns.',
     'Também tenho base em **dados e BI** — SQL avançado, Python, Excel e Power BI — para extrair, tratar e visualizar informações que apoiem a tomada de decisão.',
     'Uso ferramentas de **IA** (Claude Code, Codex, Gemini) no meu fluxo de desenvolvimento, aplicando Prompt e Context Engineering.',
-    'Busco minha primeira oportunidade profissional em tecnologia, com interesse em back-end Java e dados.',
   ],
-  currentFocus: 'Spring Boot, arquitetura de software e testes automatizados (JUnit e Mockito).',
+  // Highlighted block in "Sobre": names both areas, so neither looks like the priority.
+  objective: 'Busco minha primeira oportunidade profissional em tecnologia, com interesse em back-end Java e dados.',
   areas: [
     {
       id: 'backend',

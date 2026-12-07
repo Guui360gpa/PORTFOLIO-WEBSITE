@@ -43,9 +43,9 @@ Também tenho base em **dados e BI** — SQL avançado, Python, Excel e Power BI
 
 Uso ferramentas de **IA** (Claude Code, Codex, Gemini) no meu fluxo de desenvolvimento, aplicando Prompt e Context Engineering.
 
-Busco minha primeira oportunidade profissional em tecnologia, com interesse em back-end Java e dados.
+**Objetivo:** Busco minha primeira oportunidade profissional em tecnologia, com interesse em back-end Java e dados.
 
-**Foco atual:** Spring Boot, arquitetura de software e testes automatizados (JUnit e Mockito).
+> Decisão: o antigo "Foco atual" (só back-end) foi removido para não destacar uma área acima da outra. No site, o **Objetivo** aparece no bloco destacado do "Sobre", no lugar dele.
 
 ---
 
