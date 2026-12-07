@@ -32,7 +32,7 @@ Paleta quase só preto e branco "papel". Hierarquia por **opacidade**, não por 
   /* texto por opacidade do papel */
   --text-1: #f2f2ee;            /* títulos */
   --text-2: rgb(242 242 238 / .70); /* parágrafos */
-  --text-3: rgb(242 242 238 / .45); /* labels, metadados */
+  --text-3: rgb(242 242 238 / .55); /* labels, metadados (era .45 = 4.1:1, abaixo do AA; .55 ≈ 5.7:1) */
   --text-4: rgb(242 242 238 / .25); /* desabilitado, decoração */
 
   /* linhas */
@@ -47,7 +47,7 @@ Paleta quase só preto e branco "papel". Hierarquia por **opacidade**, não por 
 
 Uso do acento: indicador "disponível para estágio" (ponto pulsando), cursor piscando, foco de teclado, hover de links de ação e tags `ATIVO/EM ANDAMENTO`. **Nunca** em grandes áreas.
 
-Contraste: `--text-2` sobre `--ink` passa AA. `--text-3` só em texto ≥ 12px de labels/metadados. `--text-4` nunca para informação essencial.
+Contraste: `--text-2` sobre `--ink` passa AA. `--text-3` (.55) passa AA em labels/metadados. `--text-4` nunca em texto (nem decorativo): só linhas, pontos e elementos não textuais. Texto em contorno usa traço a 50% de opacidade para manter 3:1 em tamanho grande.
 
 Modo claro: inverte `--ink` ↔ `--paper` (fase futura; não é prioridade).
 
@@ -189,7 +189,8 @@ Grade de 3×2 com numeração mono `01`–`06` e um número/destaque grande em d
 
 | Breakpoint | Ajustes |
 |---|---|
-| `< 640px` | 1 coluna. Nav vira `MENU`. `display-xl` ~16vw. Grids 2 colunas viram 1. Canvas do hero simplificado ou trocado por SVG estático. Moldura removida. |
+| `< 640px` | 1 coluna. `display-xl` ~16vw. Grids 2 colunas viram 1. Canvas do hero vira um quadro estático (sem loop). Moldura removida. |
+| `< 768px` | Nav vira `MENU` (os 4 links não cabem entre 640 e 768px). |
 | `640–1024px` | Grids de 2 colunas. Ilustrações acima do texto. |
 | `> 1024px` | Layout completo com alternância esquerda/direita e ficha técnica ao lado do Sobre. |
 

@@ -139,10 +139,10 @@ npm run check      # astro check (tipos)
 
 ## Roadmap
 
-- [ ] `git init` próprio na pasta PORTFOLIO (hoje ela está dentro do repositório do diretório do usuário) e criar o repo `portfolio` no GitHub
-- [ ] Scaffold Astro + TypeScript + Tailwind
-- [ ] Migrar conteúdo do `PORTFOLIO_DADOS.md` para `src/data` e `src/content`
-- [ ] Implementar as seções
-- [ ] SEO, sitemap e OG image
+- [x] `git init` próprio na pasta PORTFOLIO (hoje ela está dentro do repositório do diretório do usuário) e criar o repo `portfolio` no GitHub
+- [x] Scaffold Astro + TypeScript + Tailwind
+- [x] Migrar conteúdo do `PORTFOLIO_DADOS.md` para `src/data` e `src/content`
+- [x] Implementar as seções
+- [x] SEO, sitemap e OG image (Lighthouse: mobile 97/100/100/100, desktop 100/100/100/100)
 - [ ] Deploy na Vercel com domínio (ex.: `guilhermepaiva.dev`, opcional)
 - [ ] Futuro: versão em inglês (i18n do Astro), modo claro/escuro, analytics leve (Vercel Analytics ou Umami)
