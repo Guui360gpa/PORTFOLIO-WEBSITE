@@ -257,7 +257,7 @@ Referências visuais: pasta `referencias/` (christendijoux.com, slxmanagement.co
 ---
 
 ## 10. Pendências
-- [x] Foto de perfil (feito: `public/images/profile.webp`, 540x540, P&B, recorte quadrado; original em `imagens/foto de perfil.jpg`). Opcional: trocar depois por uma foto com fundo neutro
+- [x] Foto de perfil (feito: `public/images/profile.webp`, 540x540, P&B, recorte quadrado; original em `imagens/foto de perfil 2.jpg`, que substituiu a anterior `imagens/foto de perfil.jpg` por estar escura)
 - [x] Imagens dos 9 projetos destaque: cartões gerados (feito: `public/images/projects/<slug>.webp`, 1280x800, mesmo slug do projeto: gestao-academica, novabank, screenmatch, eventos-por-lote, consulta-fipe, finance-chat-bot, conecta-comercio, biblioteca, vendas)
 - [ ] Opcional: trocar os cartões por prints reais (Swagger/app rodando) quando existirem, mantendo o mesmo nome de arquivo
 - [x] Links das credenciais: não necessários (decisão: só apresentar as certificações)
