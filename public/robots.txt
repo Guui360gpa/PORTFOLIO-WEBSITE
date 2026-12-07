@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://guilhermepaiva.dev/sitemap-index.xml
