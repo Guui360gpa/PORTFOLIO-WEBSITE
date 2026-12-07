@@ -153,7 +153,7 @@ Grade de 3×2 com numeração mono `01`–`06` e um número/destaque grande em d
 - Título display `VAMOS CONVERSAR`.
 - E-mail grande em Inter com `↗`.
 - Formulário em card com borda: labels mono numerados (`01 NOME`, `02 E-MAIL`, `03 MENSAGEM`). Inputs sem borda, só com linha inferior `--line`. Foco em `--accent`. Botão `ENVIAR MENSAGEM →`.
-- Botões mono `GITHUB ↗` e `LINKEDIN ↗`.
+- Botões mono `GITHUB ↗`, `LINKEDIN ↗` e `WHATSAPP ↗`.
 
 ### Rodapé
 - Ilustração de linhas/ondas sutil.

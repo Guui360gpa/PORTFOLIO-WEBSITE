@@ -94,7 +94,7 @@ order: number
 5. **Projetos**: destaques em cards, filtro por categoria (Backend · Dados/SQL · Estudos) e lista secundária
 6. **Experiência**: ASA
 7. **Formação & Certificações**
-8. **Contato**: e-mail, LinkedIn, GitHub e formulário, além do download dos dois currículos
+8. **Contato**: e-mail, WhatsApp/telefone, LinkedIn, GitHub e formulário, além do download dos dois currículos
 
 ## Comandos
 
@@ -127,7 +127,7 @@ npm run check      # astro check (tipos)
 
 ## Privacidade
 
-- O telefone **não** aparece publicamente, a menos que o Guilherme decida o contrário (pendência no `PORTFOLIO_DADOS.md`). O e-mail pode ficar visível ou ser oferecido só pelo formulário.
+- O telefone/WhatsApp **pode** aparecer publicamente (decisão do Guilherme). Mostrar na seção Contato e no rodapé, com link `https://wa.me/5511912731727`. Para reduzir spam de bots, não deixar o número em texto puro no HTML estático: montar o link/texto no cliente com um script mínimo ou ofuscar de forma simples, mantendo acessível (`aria-label`) e com fallback sem JS para o formulário e o e-mail.
 - Nunca commitar chaves de API ou tokens (ex.: chave do Formspree vai em `.env`, e `.env` fica no `.gitignore`).
 
 ## Fluxo de trabalho para o Claude

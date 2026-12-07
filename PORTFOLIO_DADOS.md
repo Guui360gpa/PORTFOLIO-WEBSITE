@@ -19,7 +19,7 @@
 | LinkedIn | https://www.linkedin.com/in/guilherme-paiva-alves/ |
 | GitHub | https://github.com/Guui360gpa |
 | Status | Em busca da primeira oportunidade (estágio / júnior) |
-| Currículos (download) | `Curriculo_Guilherme Paiva Alves_BackendJava.pdf` · `Curriculo_Guilherme Paiva Alves_Dados.pdf` |
+| Currículos (download) | `public/cv/curriculo-guilherme-paiva-backend-java.pdf` · `public/cv/curriculo-guilherme-paiva-dados-bi.pdf` |
 
 ### Frase de impacto (hero)
 > Construo APIs REST robustas com Java e Spring Boot — e transformo dados em decisões.
@@ -144,7 +144,7 @@ Disciplinas vistas no GitHub: Estrutura de Dados (Java e Python), Banco de Dados
 | Python | Curso em Vídeo | Concluído |
 | HTML5 e CSS3 | Curso em Vídeo | Concluído |
 
-[PREENCHER — links das credenciais, se quiser botões "Ver certificado"]
+> Decisão: as certificações são apenas listadas no site, sem links ou botões "Ver certificado".
 
 ---
 
@@ -251,8 +251,11 @@ Referências visuais: pasta `referencias/` (christendijoux.com, slxmanagement.co
 ---
 
 ## 10. Pendências
-- [ ] Foto de perfil profissional
-- [ ] Prints/GIFs dos projetos destaque
-- [ ] Links das credenciais dos certificados
-- [ ] Copiar os PDFs dos currículos para a pasta do site (ex.: `assets/cv/`)
-- [ ] Decidir se o telefone aparece publicamente no site ou só o e-mail/LinkedIn
+- [x] Foto de perfil (feito: `public/images/profile.webp`, 540x540, P&B, recorte quadrado; original em `imagens/foto de perfil.jpg`). Opcional: trocar depois por uma foto com fundo neutro
+- [x] Imagens dos 9 projetos destaque: cartões gerados (feito: `public/images/projects/<slug>.webp`, 1280x800, mesmo slug do projeto: gestao-academica, novabank, screenmatch, eventos-por-lote, consulta-fipe, finance-chat-bot, conecta-comercio, biblioteca, vendas)
+- [ ] Opcional: trocar os cartões por prints reais (Swagger/app rodando) quando existirem, mantendo o mesmo nome de arquivo
+- [x] Links das credenciais: não necessários (decisão: só apresentar as certificações)
+- [x] Copiar os PDFs dos currículos para a pasta do site (feito: `public/cv/`)
+- [x] Telefone nos PDFs dos currículos: decisão de manter como está
+- [x] Typo "Certficações" no currículo de Dados: decisão de manter como está
+- [x] Telefone no site: decisão de mostrar (seção Contato, com link WhatsApp)
