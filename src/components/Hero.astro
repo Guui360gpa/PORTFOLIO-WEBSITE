@@ -89,7 +89,7 @@ const marquee = [0, 1, 2, 3].flatMap((set) => skills.map((name) => ({ name, copy
 
 <!-- Three-verb strip; the middle word is outlined (decorative stroke, real text kept) -->
 <div class="hero-strip border-y border-line">
-  <p class="container-site flex items-center justify-between gap-4 py-6 sm:py-10">
+  <p class="hero-strip-row container-site flex items-center justify-between py-6 sm:py-10">
     {
       hero.verbs.map((verb, i) => (
         <>
@@ -152,6 +152,15 @@ const marquee = [0, 1, 2, 3].flatMap((set) => skills.map((name) => ({ name, copy
     font-size: min(14rem, calc(var(--content-w) / 5.9));
     line-height: 0.85;
     letter-spacing: -0.01em;
+  }
+  /* Min spacing scales with the words (was a fixed 16px, which pushed the last
+     verb past the edge below ~430px); justify-between spreads the rest. */
+  .hero-strip-row {
+    gap: calc(var(--content-w) / 60);
+  }
+  /* Safety net while the display font swaps in: never a page-level h-scroll */
+  .hero-strip {
+    overflow-x: clip;
   }
   .hero-verb {
     font-size: calc(var(--content-w) / 11.5);
