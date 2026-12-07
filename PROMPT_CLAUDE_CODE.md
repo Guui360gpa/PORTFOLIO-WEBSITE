@@ -1,6 +1,5 @@
 # Prompt para o Claude Code — construir o portfolio
 
-> Cole o bloco abaixo na primeira mensagem do Claude Code, com a pasta `PORTFOLIO` aberta.
 
 ---
 
