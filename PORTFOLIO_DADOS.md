@@ -10,9 +10,10 @@
 | Campo | Valor |
 |---|---|
 | Nome | Guilherme Paiva Alves |
-| Título principal | Desenvolvedor Backend Java |
-| Título secundário | Análise de Dados & BI |
-| Tagline | Java • Spring Boot • REST APIs • PostgreSQL |
+| Título (Backend) | Desenvolvedor Backend Java |
+| Título (Dados) | Análise de Dados & BI |
+| Tagline (Backend) | Java • Spring Boot • REST APIs • PostgreSQL |
+| Tagline (Dados) | SQL • Python • Excel • Power BI |
 | Localização | Osasco, SP — Brasil |
 | E-mail | guipaiva.alves14@gmail.com |
 | Telefone / WhatsApp | (11) 91273-1727 |
@@ -49,6 +50,8 @@ Busco minha primeira oportunidade profissional em tecnologia, com interesse em b
 ---
 
 ## 3. Áreas de atuação (sugestão: duas abas/cards no site)
+
+> Decisão: no site, as duas áreas aparecem com o **mesmo peso**. Nada de "principal/secundária", para não afastar recrutadores de dados.
 
 | Backend Java | Dados & BI |
 |---|---|

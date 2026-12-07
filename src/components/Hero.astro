@@ -51,12 +51,12 @@ const place = `${profile.location.city}, ${profile.location.region}`;
     </div>
 
     <h1 id="hero-title" class="display hero-name mt-auto pt-12 whitespace-nowrap">
-      <span aria-hidden="true">{profile.shortName}</span><span class="sr-only">{profile.name} — {profile.title}</span>
+      <span aria-hidden="true">{profile.shortName}</span><span class="sr-only">{profile.name} — {profile.title} · {profile.dataTitle}</span>
     </h1>
 
     <div class="mt-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t border-line pt-4">
       <p class="label">{profile.tagline.join(' • ')}</p>
-      <p class="label hidden sm:block" aria-hidden="true">{profile.coordinates}</p>
+      <p class="label">{profile.dataTagline.join(' • ')}</p>
     </div>
   </div>
 </section>

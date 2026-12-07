@@ -67,8 +67,8 @@ const facts: { key: string; value: string; status?: boolean }[] = [
           </dl>
           <div class="flex flex-wrap gap-2 border-t border-line p-4">
             {
-              Object.values(profile.cv).map((cv, i) => (
-                <a href={cv.href} download class:list={['btn', i === 0 ? 'btn-primary' : 'btn-secondary']}>
+              Object.values(profile.cv).map((cv) => (
+                <a href={cv.href} download class="btn btn-secondary">
                   CV {cv.label} <span aria-hidden="true">↓</span>
                 </a>
               ))

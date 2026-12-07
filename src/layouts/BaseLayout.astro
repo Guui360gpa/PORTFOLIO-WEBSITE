@@ -10,10 +10,10 @@ interface Props {
   image?: string;
 }
 
-const defaultTitle = `${profile.name} — ${profile.title}`;
+const defaultTitle = `${profile.name} — ${profile.title} · ${profile.dataTitle}`;
 const {
   title = defaultTitle,
-  description = `${profile.impact} ${profile.tagline.join(' • ')}.`,
+  description = `${profile.impact} ${profile.tagline.join(' • ')} · ${profile.dataTagline.join(' • ')}.`,
   image = '/og-image.png',
 } = Astro.props;
 
@@ -24,7 +24,7 @@ const personLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: profile.name,
-  jobTitle: profile.title,
+  jobTitle: [profile.title, profile.dataTitle],
   url: Astro.site?.toString(),
   image: new URL('/images/profile.webp', Astro.site).toString(),
   email: `mailto:${profile.email}`,

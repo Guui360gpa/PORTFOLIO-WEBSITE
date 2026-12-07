@@ -6,8 +6,10 @@ Guia do projeto para o Claude Code. Leia antes de qualquer alteração.
 
 Website de portfolio profissional de **Guilherme Paiva Alves**, estudante de Desenvolvimento de Software Multiplataforma (FATEC Osasco) que busca a primeira vaga de estágio/júnior em duas áreas:
 
-1. **Backend Java** (principal): Java, Spring Boot, APIs REST, PostgreSQL
-2. **Dados & BI** (secundária): SQL, Python, Excel, Power BI
+1. **Backend Java**: Java, Spring Boot, APIs REST, PostgreSQL
+2. **Dados & BI**: SQL, Python, Excel, Power BI
+
+> As duas áreas têm o **mesmo peso** no site: não rotular nenhuma como "principal" ou "secundária" (decisão do Guilherme, para não afastar recrutadores de dados).
 
 **Objetivo do site:** em menos de 30 segundos, um recrutador ou tech lead precisa entender quem é o Guilherme, o que ele sabe fazer e onde ver o código. Também precisa conseguir baixar o currículo da área certa e entrar em contato.
 

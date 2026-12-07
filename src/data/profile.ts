@@ -11,8 +11,9 @@ export const profile = {
   shortName: 'Guilherme Paiva',
   initials: 'GPA',
   title: 'Desenvolvedor Backend Java',
-  secondaryTitle: 'Análise de Dados & BI',
+  dataTitle: 'Análise de Dados & BI',
   tagline: ['Java', 'Spring Boot', 'REST APIs', 'PostgreSQL'],
+  dataTagline: ['SQL', 'Python', 'Excel', 'Power BI'],
   impact: 'Construo APIs REST robustas com Java e Spring Boot — e transformo dados em decisões.',
   status: 'Em busca da primeira oportunidade (estágio / júnior)',
   hero: {
