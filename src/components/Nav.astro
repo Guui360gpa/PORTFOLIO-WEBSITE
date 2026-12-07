@@ -56,6 +56,7 @@ const place = `${profile.location.city}, ${profile.location.region}`;
 <div
   id="menu-overlay"
   data-menu
+  data-lenis-prevent
   hidden
   class="fixed inset-0 z-40 flex flex-col bg-ink px-[var(--gutter)] pt-24 pb-8 md:hidden"
 >
@@ -89,6 +90,7 @@ const place = `${profile.location.city}, ${profile.location.region}`;
 </style>
 
 <script>
+  import { getSmoothScroll } from '../lib/smooth-scroll';
 
   // Local clock (Osasco, SP)
   const clocks = document.querySelectorAll<HTMLTimeElement>('[data-clock]');
@@ -127,6 +129,9 @@ const place = `${profile.location.city}, ${profile.location.region}`;
     toggle.setAttribute('aria-expanded', String(open));
     nav.dataset.open = String(open);
     document.documentElement.style.overflow = open ? 'hidden' : '';
+    // Smooth scrolling must not move the page behind the open overlay.
+    if (open) getSmoothScroll()?.stop();
+    else getSmoothScroll()?.start();
     if (label) label.textContent = open ? 'Fechar' : 'Menu';
     if (open) menu.querySelector<HTMLAnchorElement>('a')?.focus();
   };

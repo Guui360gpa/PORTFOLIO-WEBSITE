@@ -182,6 +182,7 @@ Grade de 3×2 com numeração mono `01`–`06` e um número/destaque grande em d
 - **Entrada de seções:** fade + translateY(16px), via `IntersectionObserver`, com stagger de 60ms entre itens.
 - **Títulos display:** revelação por máscara (linha sobe de dentro de `overflow: hidden`).
 - **Hero canvas:** partículas com movimento lento e contínuo (loop por delta time, ≤ 60fps, velocidade igual em qualquer taxa de atualização), reagindo levemente ao mouse. Pausa fora da tela e retoma de onde parou; resize não reinicia a simulação.
+- **Scroll suave:** Lenis (`lerp` 0.1, carregado só no desktop) na roda do mouse/trackpad, e links internos deslizando até a seção. Desligado em telas só de toque (rolagem nativa) e com `prefers-reduced-motion`; teclado continua nativo. O menu mobile aberto trava o scroll.
 - **Texto "decodificando":** labels mono podem "embaralhar" caracteres antes de assentar (uma vez, no load).
 - `prefers-reduced-motion: reduce` desliga tudo o que for de movimento, deixando só o estado final. Única exceção: o canvas do hero continua animado (decisão do Guilherme), com o botão de pausar como controle (WCAG 2.2.2).
 
