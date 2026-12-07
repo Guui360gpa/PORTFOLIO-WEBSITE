@@ -25,13 +25,6 @@ export const degrees: readonly Degree[] = [
   },
 ];
 
-export const academicSubjects: readonly string[] = [
-  'Estrutura de Dados (Java e Python)',
-  'Banco de Dados',
-  'Teoria dos Conjuntos',
-  'Programação Java',
-];
-
 export type CourseStatus = 'Concluído' | 'Em andamento';
 
 export interface Course {

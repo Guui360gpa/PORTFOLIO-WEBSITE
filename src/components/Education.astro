@@ -1,6 +1,6 @@
 ---
 import SectionHeader from './SectionHeader.astro';
-import { academicSubjects, courses, degrees } from '../data/education';
+import { courses, degrees } from '../data/education';
 import { pad2 } from '../data/sections';
 
 const done = courses.filter((c) => c.status === 'Concluído').length;
@@ -27,10 +27,6 @@ const done = courses.filter((c) => c.status === 'Concluído').length;
         ))
       }
     </ol>
-    <p class="mt-6 text-small text-text-3">
-      <span class="label mr-3">Disciplinas</span>
-      {academicSubjects.join(' · ')}
-    </p>
 
     <div class="mt-20 flex flex-wrap items-baseline justify-between gap-4">
       <h3 class="label">Cursos e certificações</h3>

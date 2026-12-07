@@ -120,8 +120,6 @@ Uso ferramentas de **IA** (Claude Code, Codex, Gemini) no meu fluxo de desenvolv
 | Superior Técnico (Tecnólogo) em Desenvolvimento de Software Multiplataforma | FATEC Osasco | 2026 – previsão final de 2028 | Cursando o 2º semestre |
 | Ensino Médio | Colégio Nossa Senhora da Misericórdia | Concluído em 2025 | Concluído |
 
-Disciplinas vistas no GitHub: Estrutura de Dados (Java e Python), Banco de Dados, Teoria dos Conjuntos e Programação Java.
-
 ---
 
 ## 6. Experiência
