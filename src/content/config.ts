@@ -14,6 +14,9 @@ const projects = defineCollection({
     repo: z.string().url(),
     demo: z.string().url().optional(),
     image: z.string().optional(),
+    // Looping clip shown instead of the image (see LoopVideo.astro); caption is the
+    // big title under it, like the one drawn into the card images.
+    video: z.object({ src: z.string(), poster: z.string(), caption: z.string() }).optional(),
     order: z.number().int(),
   }),
 });

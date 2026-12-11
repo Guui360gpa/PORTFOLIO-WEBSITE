@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import { pad2 } from '../data/sections';
+import LoopVideo from './illustrations/LoopVideo.astro';
 
 interface Props {
   project: CollectionEntry<'projects'>;
@@ -20,7 +21,20 @@ const categoryLabel = { backend: 'Backend', dados: 'Dados & SQL', estudos: 'Estu
   class:list={['project-card group flex flex-col border border-line bg-ink transition-colors duration-200 hover:border-line-strong', wide && 'lg:col-span-2 lg:grid lg:grid-cols-2']}
 >
   {
-    p.image && (
+    p.video ? (
+      <div class:list={['project-media flex flex-col border-b border-line', wide && 'lg:border-r lg:border-b-0']} aria-hidden="true">
+        <LoopVideo
+          src={p.video.src}
+          poster={p.video.poster}
+          fit="contain"
+          feather={false}
+          class:list={['aspect-[4/3]', wide && 'lg:aspect-auto lg:min-h-80 lg:flex-1']}
+        />
+        <div class="project-media-caption">
+          <p class="display">{p.video.caption}</p>
+        </div>
+      </div>
+    ) : p.image && (
       <div class:list={['overflow-hidden border-b border-line', wide && 'lg:border-r lg:border-b-0']}>
         <Image
           src={p.image}
@@ -73,6 +87,20 @@ const categoryLabel = { backend: 'Backend', dados: 'Dados & SQL', estudos: 'Estu
 </article>
 
 <style>
+  /* Video panel: same proportions as the title strip drawn into the card images
+     (1280 px wide: rule inset 40 px, title 120 px tall, 96 px bottom margin). */
+  .project-media {
+    container-type: inline-size;
+  }
+  .project-media-caption {
+    margin-inline: 3.1cqi;
+    border-top: 1px solid var(--line);
+    padding: 3.6cqi 0 6.4cqi 1.95cqi;
+  }
+  .project-media-caption p {
+    font-size: 9.4cqi;
+    line-height: 0.85;
+  }
   .project-img {
     filter: grayscale(1);
     transition:

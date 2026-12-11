@@ -11,6 +11,9 @@ tech: ["Java 21", "Spring Boot", "Spring Security", "JWT", "MySQL", "Flyway", "C
 category: backend
 featured: true
 repo: "https://github.com/Guui360gpa/crypto-price-search-api-client"
-image: "/images/projects/crypto-price-search.webp"
+video:
+  src: "/videos/crypto-coin.mp4"
+  poster: "/videos/crypto-coin-poster.webp"
+  caption: "Crypto Price Search"
 order: 1
 ---

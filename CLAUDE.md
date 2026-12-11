@@ -84,6 +84,7 @@ featured: boolean
 repo: string (url)
 demo?: string (url)
 image?: string
+video?: { src, poster, caption }  // loop no lugar da imagem
 order: number
 ```
 

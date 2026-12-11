@@ -134,6 +134,7 @@ Alternância esquerda/direita: ilustração monocromática em linhas/pontos + la
 - **Bancos de dados:** cilindros/tabelas em wireframe ou grade de pontos
 - **Dados & BI:** placas/cubos em preto e branco (`public/videos/data-cubes.mp4`, ~1,4 MB), de `referencias/cubo_loop_pb.mp4` (10 s, já é um loop perfeito: o último quadro emenda no primeiro). Quadro 4:3 com 950 px de altura em volta das placas e laterais completadas com preto, para o esfumaçado das bordas não cortá-las. CRF 26, para manter a granulação.
 - **Segurança:** malha/escudo em wireframe
+- **Card de projeto com vídeo (Crypto Price Search):** no lugar da imagem, o painel do card mostra `public/videos/crypto-coin.mp4` (~1,9 MB, 720×720, CRF 28), de `referencias/moeda_bitcoin_prata_loop.mp4`: moeda girando uma volta completa em 12 s (já é um loop perfeito), recorte quadrado de 1000 px em volta da moeda e cópia do primeiro 1,2 s no fim. Usa o mesmo `LoopVideo` com `fit="contain"` e sem esfumaçar as bordas (o fundo do vídeo é preto puro, e o `lighten` deixa aparecer o `--ink` do card). O vídeo ocupa todo o painel e, embaixo dele, fica o título em display com a linha divisória, nas mesmas proporções do título desenhado nas imagens dos outros cards. Configurado pelo campo `video` (`src`, `poster`, `caption`) do projeto.
 Gerar em SVG ou canvas, sempre em `--paper` com opacidades variadas.
 
 ### Skills
