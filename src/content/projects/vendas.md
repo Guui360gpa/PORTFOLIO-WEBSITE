@@ -8,5 +8,5 @@ category: dados
 featured: true
 repo: "https://github.com/Guui360gpa/dbVendas"
 image: "/images/projects/vendas.webp"
-order: 9
+order: 10
 ---

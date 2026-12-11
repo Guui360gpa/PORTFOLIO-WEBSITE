@@ -159,6 +159,16 @@ Uso ferramentas de **IA** (Claude Code, Codex, Gemini) no meu fluxo de desenvolv
 
 ### ⭐ Destaques — Backend
 
+#### 🪙 Crypto Price Search + TokenLoupe
+API REST em Java e Spring Boot que consulta dados de criptomoedas na CoinGecko, com cadastro e login via JWT, e o TokenLoupe: frontend em React com painel de mercado, gráficos e conversor.
+- Camada cliente isolada: só ela conhece a CoinGecko, converte as respostas (snake_case → camelCase) e traduz os erros HTTP em respostas da API (404, 429, 503).
+- Cache em memória (Spring Cache + Caffeine) com TTL por endpoint. Erros não entram no cache e requisições simultâneas geram uma única chamada, poupando a cota de 100 chamadas/min do plano gratuito.
+- Segurança com Spring Security, JWT e BCrypt. Erros no formato ProblemDetail (RFC 9457), e os parâmetros são validados antes de chamar a API externa.
+- TokenLoupe: frontend em React + TypeScript com painel de mercado, gráficos históricos, índice Fear & Greed, conversor de moedas e versão em português e inglês.
+- 91 testes automatizados (JUnit 5, Mockito, MockMvc e H2) e Docker Compose subindo MySQL, API e frontend com um comando.
+- **Tecnologias:** Java 21, Spring Boot, Spring Security, JWT, MySQL, Flyway, Caffeine, Swagger/OpenAPI, JUnit 5, Docker, React, TypeScript
+- **Repositório:** https://github.com/Guui360gpa/crypto-price-search-api-client
+
 #### 🎓 Sistema de Gestão Acadêmica API
 API back-end para gerenciar alunos, professores, cursos, turmas e matrículas de uma instituição de ensino.
 - Regras de negócio: impede matrícula duplicada na mesma turma e exclusão de registros com vínculos ativos.
@@ -221,7 +231,6 @@ Modelagem de clientes, produtos, pedidos e itens, com constraints de integridade
 ### Outras APIs REST
 | Projeto | Descrição | Link |
 |---|---|---|
-| Crypto Price Search | Cotação de criptomoedas em tempo real via API CoinGecko | https://github.com/Guui360gpa/crypto-price-search-api-client |
 | Vall Med API | Gerenciamento de consultório médico | https://github.com/Guui360gpa/vall-med-api |
 | Reserva de Sala API | Reserva de salas por capacidade e horário, com validação de conflitos | https://github.com/Guui360gpa/reserva-de-sala-api |
 | Adopet API | Adoção de animais: abrigos, pets, tutores e processo de adoção | https://github.com/Guui360gpa/adopet-api-rest |

@@ -11,5 +11,5 @@ category: backend
 featured: true
 repo: "https://github.com/Guui360gpa/sistema-gestao-academica-api"
 image: "/images/projects/gestao-academica.webp"
-order: 1
+order: 2
 ---

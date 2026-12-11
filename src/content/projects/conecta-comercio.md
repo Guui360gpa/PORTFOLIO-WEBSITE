@@ -8,5 +8,5 @@ category: dados
 featured: true
 repo: "https://github.com/Guui360gpa/dbConecta_Comercio"
 image: "/images/projects/conecta-comercio.webp"
-order: 7
+order: 8
 ---
