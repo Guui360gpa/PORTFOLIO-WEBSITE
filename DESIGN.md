@@ -45,7 +45,7 @@ Paleta quase só preto e branco "papel". Hierarquia por **opacidade**, não por 
 }
 ```
 
-Uso do acento: indicador "disponível para estágio" (ponto pulsando), cursor piscando, foco de teclado, hover de links de ação e tags `ATIVO/EM ANDAMENTO`. **Nunca** em grandes áreas.
+Uso do acento: indicador "disponível para estágio" (ponto pulsando), foco de teclado, hover de links de ação e tags `ATIVO/EM ANDAMENTO`. **Nunca** em grandes áreas.
 
 Contraste: `--text-2` sobre `--ink` passa AA. `--text-3` (.55) passa AA em labels/metadados. `--text-4` nunca em texto (nem decorativo): só linhas, pontos e elementos não textuais. Texto em contorno usa traço a 50% de opacidade para manter 3:1 em tamanho grande.
 
@@ -173,7 +173,6 @@ Grade de 3×2 com numeração mono `01`–`06` e um número/destaque grande em d
 ### Detalhes "técnicos" decorativos (usar com moderação)
 - Coordenadas/metadados mono nos cantos de seções (`23.5329° S, 46.7919° W`, horário local).
 - Linhas de grade sutis de fundo (`--line` a 50%).
-- Cursor de texto piscando `▍` no hero.
 - Ruído/grain muito leve sobre o fundo (opacity ≤ .04).
 
 ## 7. Movimento
