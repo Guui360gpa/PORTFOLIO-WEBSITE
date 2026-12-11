@@ -1,0 +1,173 @@
+---
+// Backend card art: particle sphere video in a seamless loop.
+// public/videos/backend-sphere.mp4 is cut from referencias/esfera_particulas_suave.mp4
+// (see DESIGN.md): bright segment only, 4:3 crop, tail cross-faded into the head
+// (last frame flows into the first), black lifted to --stage so it sits on the section.
+// Two stacked copies swap with an opacity crossfade just before the end, hiding the
+// restart hitch of native `loop`. Reduced motion or no JS: the poster frame only.
+const src = '/videos/backend-sphere.mp4';
+const poster = '/videos/backend-sphere-poster.webp';
+---
+
+<div class="sphere relative aspect-[4/3] h-auto w-full" data-loop-video data-src={src} aria-hidden="true">
+  <video
+    class="sphere-layer is-on"
+    poster={poster}
+    width="960"
+    height="720"
+    autoplay
+    muted
+    loop
+    playsinline
+    preload="auto"
+    disablepictureinpicture
+    tabindex="-1"
+    aria-hidden="true"></video>
+  <video
+    class="sphere-layer"
+    width="960"
+    height="720"
+    muted
+    loop
+    playsinline
+    preload="auto"
+    disablepictureinpicture
+    tabindex="-1"
+    aria-hidden="true"></video>
+</div>
+
+<style>
+  .sphere {
+    /* Feather the edges so the star field fades into the section. */
+    mask-image:
+      linear-gradient(to right, transparent, #000 10%, #000 90%, transparent),
+      linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+    mask-composite: intersect;
+  }
+  .sphere-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    z-index: 1;
+    pointer-events: none;
+    transition: opacity 0.9s linear;
+  }
+  .sphere-layer:global(.is-on) {
+    opacity: 1;
+  }
+  .sphere-layer:global(.is-top) {
+    z-index: 2;
+  }
+</style>
+
+<script>
+  const FADE_S = 0.9; // crossfade length, matches the CSS transition
+  // Start early enough that the outgoing copy is still mid-clip when the fade ends.
+  const LEAD_S = FADE_S + 0.3;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function initLoopVideo(root: HTMLElement) {
+    const layers = root.querySelectorAll('video');
+    if (layers.length < 2) return;
+    let front = layers[0]!;
+    let back = layers[1]!;
+    let loaded = false;
+    let visible = false;
+    let raf = 0;
+    let swapTimer = 0;
+    let swapping = false;
+
+    const running = () => loaded && visible && !document.hidden;
+
+    // Incoming copy fades in on top of the outgoing one (which stays opaque
+    // underneath), so the frame never dips in brightness mid-swap.
+    const finishSwap = () => {
+      window.clearTimeout(swapTimer);
+      swapTimer = 0;
+      swapping = false;
+      front.classList.remove('is-on', 'is-top');
+      front.pause();
+      front.currentTime = 0;
+      [front, back] = [back, front];
+    };
+    // Pausing mid-swap: finish it if the fade already started, else cancel it.
+    const settleSwap = () => {
+      if (!swapping) return;
+      if (swapTimer) return finishSwap();
+      swapping = false;
+      back.pause();
+    };
+    const swap = () => {
+      swapping = true;
+      const incoming = back;
+      incoming.currentTime = 0;
+      incoming.play().then(
+        () => {
+          if (!swapping || incoming !== back) return incoming.pause(); // cancelled meanwhile
+          front.classList.remove('is-top'); // outgoing stays opaque, underneath
+          incoming.classList.add('is-on', 'is-top');
+          // Clean up only once the incoming copy is fully opaque.
+          swapTimer = window.setTimeout(finishSwap, FADE_S * 1000 + 80);
+        },
+        // Could not start the second copy: keep the native loop of the first.
+        () => (swapping = false),
+      );
+    };
+
+    const tick = () => {
+      raf = 0;
+      if (!running()) return;
+      const d = front.duration;
+      if (!swapping && d && front.currentTime >= d - LEAD_S) swap();
+      raf = requestAnimationFrame(tick);
+    };
+
+    const update = () => {
+      if (reduce.matches) {
+        if (loaded) unload();
+        return;
+      }
+      if (visible && !loaded) {
+        loaded = true;
+        for (const v of layers) v.src = root.dataset.src ?? '';
+      }
+      if (running()) {
+        front.play().catch(() => {});
+        if (!raf) raf = requestAnimationFrame(tick);
+      } else if (loaded) {
+        settleSwap();
+        front.pause();
+      }
+    };
+
+    // Back to the poster frame (reduced motion switched on mid-session).
+    const unload = () => {
+      settleSwap();
+      loaded = false;
+      for (const v of layers) {
+        v.pause();
+        v.removeAttribute('src');
+        v.load();
+        v.classList.remove('is-on', 'is-top');
+      }
+      [front, back] = [layers[0]!, layers[1]!];
+      front.classList.add('is-on');
+    };
+
+    // Load a little before it scrolls in; pause while off-screen.
+    new IntersectionObserver(
+      ([entry]) => {
+        visible = !!entry?.isIntersecting;
+        update();
+      },
+      { rootMargin: '300px 0px' },
+    ).observe(root);
+    document.addEventListener('visibilitychange', update);
+    reduce.addEventListener('change', update);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-loop-video]').forEach(initLoopVideo);
+</script>

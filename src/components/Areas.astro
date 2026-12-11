@@ -1,7 +1,7 @@
 ---
 import SectionHeader from './SectionHeader.astro';
 import BracketFrame from './BracketFrame.astro';
-import Beams from './illustrations/Beams.astro';
+import SphereVideo from './illustrations/SphereVideo.astro';
 import Ridgeline from './illustrations/Ridgeline.astro';
 import { profile } from '../data/profile';
 import { pad2 } from '../data/sections';
@@ -11,7 +11,7 @@ const summary: Record<(typeof profile.areas)[number]['id'], { role: string; stac
   backend: { role: profile.title, stack: profile.tagline.join(' · ') },
   dados: { role: profile.dataTitle, stack: profile.dataTagline.join(' · ') },
 };
-const art = { backend: Beams, dados: Ridgeline };
+const art = { backend: SphereVideo, dados: Ridgeline };
 ---
 
 <section id="areas" class="section border-t border-line bg-stage" aria-labelledby="areas-title">

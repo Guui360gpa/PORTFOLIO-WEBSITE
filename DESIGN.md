@@ -129,7 +129,7 @@ Grade 2 colunas com células separadas por linhas de 1px. Cada célula traz tít
 
 ### Blocos de área com ilustração (estilo Christen)
 Alternância esquerda/direita: ilustração monocromática em linhas/pontos + label `NN · CATEGORIA` + título display + 1 parágrafo. Sugestões de arte própria:
-- **Backend & APIs:** feixes de linhas convergindo a um ponto (requisições → servidor)
+- **Backend & APIs:** vídeo de esfera de partículas em loop (`SphereVideo.astro`, `public/videos/backend-sphere.mp4`, ~2,6 MB). Gerado com ffmpeg a partir de `referencias/esfera_particulas_suave.mp4`: só o trecho claro (2 s a 14,4 s, sem os fades de preto), recorte 4:3 em 960×720, último segundo mesclado com o primeiro (o fim emenda no começo), preto elevado para `--stage` (#0b0b0b) e H.264 CRF 30 sem áudio. No site, duas cópias sobrepostas trocam com crossfade de opacidade de 0,9 s antes do fim. Carrega perto da viewport e pausa fora dela. Com `prefers-reduced-motion` (ou sem JS) mostra só o poster. Se `--stage` mudar, gere o vídeo de novo.
 - **Bancos de dados:** cilindros/tabelas em wireframe ou grade de pontos
 - **Dados & BI:** ondas empilhadas (estilo "ridgeline") representando séries de dados
 - **Segurança:** malha/escudo em wireframe
