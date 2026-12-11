@@ -1,17 +1,19 @@
 ---
-// Backend card art: particle sphere video in a seamless loop.
-// public/videos/backend-sphere.mp4 is cut from referencias/esfera_particulas_suave.mp4
-// (see DESIGN.md): bright segment only, 4:3 crop, tail cross-faded into the head
-// (last frame flows into the first), black lifted to --stage so it sits on the section.
+// Area card art: a short video in a seamless loop (see DESIGN.md for how each
+// file in public/videos is cut: 4:3 frame, loop seam checked or baked in, a copy
+// of the first 1.2 s appended, black lifted to --stage).
 // Two stacked copies swap with an opacity crossfade just before the end, hiding the
 // restart hitch of native `loop`. Reduced motion or no JS: the poster frame only.
-const src = '/videos/backend-sphere.mp4';
-const poster = '/videos/backend-sphere-poster.webp';
+interface Props {
+  src: string;
+  poster: string;
+}
+const { src, poster } = Astro.props;
 ---
 
-<div class="sphere relative aspect-[4/3] h-auto w-full" data-loop-video data-src={src} aria-hidden="true">
+<div class="loop-video relative aspect-[4/3] h-auto w-full" data-loop-video data-src={src} aria-hidden="true">
   <video
-    class="sphere-layer is-on"
+    class="loop-video-layer is-on"
     poster={poster}
     width="960"
     height="720"
@@ -24,7 +26,7 @@ const poster = '/videos/backend-sphere-poster.webp';
     tabindex="-1"
     aria-hidden="true"></video>
   <video
-    class="sphere-layer"
+    class="loop-video-layer"
     width="960"
     height="720"
     muted
@@ -37,14 +39,17 @@ const poster = '/videos/backend-sphere-poster.webp';
 </div>
 
 <style>
-  .sphere {
-    /* Feather the edges so the star field fades into the section. */
+  .loop-video {
+    /* Feather the edges so the background of the clip fades into the section. */
     mask-image:
       linear-gradient(to right, transparent, #000 10%, #000 90%, transparent),
       linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
     mask-composite: intersect;
+    /* H.264 rounds the lifted black to 10 or 12, never --stage's 11: let the
+       section show through anything darker than it (content is light on dark). */
+    mix-blend-mode: lighten;
   }
-  .sphere-layer {
+  .loop-video-layer {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -55,18 +60,20 @@ const poster = '/videos/backend-sphere-poster.webp';
     pointer-events: none;
     transition: opacity 0.9s linear;
   }
-  .sphere-layer:global(.is-on) {
+  .loop-video-layer:global(.is-on) {
     opacity: 1;
   }
-  .sphere-layer:global(.is-top) {
+  .loop-video-layer:global(.is-top) {
     z-index: 2;
   }
 </style>
 
 <script>
   const FADE_S = 0.9; // crossfade length, matches the CSS transition
-  // Start early enough that the outgoing copy is still mid-clip when the fade ends.
-  const LEAD_S = FADE_S + 0.3;
+  // Each file ends with a copy of its first TAIL_S seconds (see DESIGN.md). The
+  // swap starts exactly at the loop point, so both copies show the same frames
+  // while they crossfade, and the outgoing one never reaches its end on screen.
+  const TAIL_S = 1.2;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function initLoopVideo(root: HTMLElement) {
@@ -121,7 +128,7 @@ const poster = '/videos/backend-sphere-poster.webp';
       raf = 0;
       if (!running()) return;
       const d = front.duration;
-      if (!swapping && d && front.currentTime >= d - LEAD_S) swap();
+      if (!swapping && d && front.currentTime >= d - TAIL_S) swap();
       raf = requestAnimationFrame(tick);
     };
 

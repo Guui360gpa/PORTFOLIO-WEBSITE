@@ -1,8 +1,7 @@
 ---
 import SectionHeader from './SectionHeader.astro';
 import BracketFrame from './BracketFrame.astro';
-import SphereVideo from './illustrations/SphereVideo.astro';
-import Ridgeline from './illustrations/Ridgeline.astro';
+import LoopVideo from './illustrations/LoopVideo.astro';
 import { profile } from '../data/profile';
 import { pad2 } from '../data/sections';
 
@@ -11,7 +10,11 @@ const summary: Record<(typeof profile.areas)[number]['id'], { role: string; stac
   backend: { role: profile.title, stack: profile.tagline.join(' · ') },
   dados: { role: profile.dataTitle, stack: profile.dataTagline.join(' · ') },
 };
-const art = { backend: SphereVideo, dados: Ridgeline };
+// Card art: looping videos in public/videos (one per area, same treatment).
+const art = {
+  backend: { src: '/videos/backend-sphere.mp4', poster: '/videos/backend-sphere-poster.webp' },
+  dados: { src: '/videos/data-cubes.mp4', poster: '/videos/data-cubes-poster.webp' },
+};
 ---
 
 <section id="areas" class="section border-t border-line bg-stage" aria-labelledby="areas-title">
@@ -48,11 +51,10 @@ const art = { backend: SphereVideo, dados: Ridgeline };
     <div class="mt-20 flex flex-col gap-20 sm:mt-28 sm:gap-28">
       {
         profile.areas.map((area, i) => {
-          const Art = art[area.id];
           return (
             <article class="grid items-center gap-10 lg:grid-cols-12 lg:gap-6" data-reveal>
               <div class:list={['lg:col-span-6', i % 2 === 1 && 'lg:order-2 lg:col-start-7']}>
-                <Art />
+                <LoopVideo {...art[area.id]} />
               </div>
               <div class:list={['lg:col-span-5', i % 2 === 0 ? 'lg:col-start-8' : 'lg:order-1 lg:col-start-1']}>
                 <p class="label">
