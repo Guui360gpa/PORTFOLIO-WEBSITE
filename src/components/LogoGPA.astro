@@ -1,0 +1,63 @@
+---
+// Logo GPA: monograma com cantos chanfrados e moldura de "crop marks".
+// Uso no Header: substitua o <span class="font-display ...">GPA</span> por <LogoGPA />
+---
+
+<svg class="gpa-mark" viewBox="0 0 48 36" aria-hidden="true">
+  <g>
+    <path class="l" pathLength="1" d="M14.5 13V9.5H10.5L7.5 12.5V26.5H14.5V18.5H11" />
+    <path class="l" pathLength="1" d="M20.5 26.5V12.5L23.5 9.5H27.5V18.5H20.5" />
+    <path class="l" pathLength="1" d="M33.5 26.5V12.5L36.5 9.5H40.5V26.5M33.5 18.5H40.5" />
+  </g>
+  <path class="c tl" d="M.5 5.5V.5h5" />
+  <path class="c tr" d="M42.5.5h5v5" />
+  <path class="c bl" d="M.5 30.5v5h5" />
+  <path class="c br" d="M42.5 35.5h5v-5" />
+</svg>
+
+<style is:global>
+  .gpa-mark {
+    display: block;
+    width: 48px;
+    height: 36px;
+    color: var(--text-1);
+    overflow: visible;
+    flex-shrink: 0;
+  }
+
+  /* Letras: desenham-se ao carregar */
+  .gpa-mark .l {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: square;
+    stroke-linejoin: miter;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: gpa-draw 0.8s var(--ease) forwards;
+  }
+  .gpa-mark .l:nth-child(2) { animation-delay: 0.12s; }
+  .gpa-mark .l:nth-child(3) { animation-delay: 0.24s; }
+
+  /* Moldura de cantos */
+  .gpa-mark .c {
+    fill: none;
+    stroke: var(--line-strong);
+    stroke-width: 1;
+    transition: transform 0.35s var(--ease), stroke 0.35s;
+  }
+
+  /* Hover/foco: a moldura "abre" */
+  a:hover .gpa-mark .c,
+  a:focus-visible .gpa-mark .c { stroke: var(--text-2); }
+  a:hover .gpa-mark .tl, a:focus-visible .gpa-mark .tl { transform: translate(-2px, -2px); }
+  a:hover .gpa-mark .tr, a:focus-visible .gpa-mark .tr { transform: translate(2px, -2px); }
+  a:hover .gpa-mark .bl, a:focus-visible .gpa-mark .bl { transform: translate(-2px, 2px); }
+  a:hover .gpa-mark .br, a:focus-visible .gpa-mark .br { transform: translate(2px, 2px); }
+
+  @keyframes gpa-draw { to { stroke-dashoffset: 0; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gpa-mark .l { animation: none; stroke-dashoffset: 0; }
+  }
+</style>

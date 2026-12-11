@@ -1,4 +1,5 @@
 ---
+import LogoGPA from './LogoGPA.astro';
 import { profile } from '../data/profile';
 import { navSections, pad2 } from '../data/sections';
 
@@ -11,10 +12,7 @@ const place = `${profile.location.city}, ${profile.location.region}`;
 >
   <div class="container-site flex h-16 items-center justify-between gap-6">
     <a href="#inicio" class="flex min-h-11 items-center gap-3">
-      <span
-        class="font-display grid h-9 place-items-center border border-line-strong px-2 text-xl leading-none font-extrabold tracking-wide text-text-1"
-        aria-hidden="true">{profile.initials}</span
-      >
+      <LogoGPA />
       <span class="flex flex-col font-mono text-[0.625rem] leading-tight tracking-[0.2em] uppercase">
         <span class="text-text-1">{profile.shortName}</span>
         <span class="text-text-3">Backend · Dados</span>
